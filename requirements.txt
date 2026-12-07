@@ -1,0 +1,48 @@
+appnope @ file:///Users/ec2-user/croot/appnope_1790674996231/work
+asttokens @ file:///Users/ec2-user/croot/asttokens_1793025324146/work
+cloudpickle==3.1.3
+comm @ file:///opt/miniconda3/conda-bld/comm_1763119153597/work
+contourpy==1.4.0
+cycler==0.12.1
+debugpy @ file:///Users/ec2-user/croot/debugpy_1783354542039/work
+executing @ file:///Users/ec2-user/croot/executing_1793197256507/work
+fonttools==4.69.1
+ipykernel @ file:///Users/ec2-user/croot/ipykernel_1785763703699/work
+ipython @ file:///Users/ec2-user/croot/ipython_1793714263348/work
+ipython_pygments_lexers @ file:///private/var/folders/k1/30mswbxs7r1g6zwn8y4fyt500000gp/T/abs_25fteymumy/croot/ipython_pygments_lexers_1744753256449/work
+jedi @ file:///Users/ec2-user/croot/jedi_1793187067180/work
+joblib==1.6.0
+jupyter_client @ file:///Users/ec2-user/croot/jupyter_client_1788857884855/work
+jupyter_core @ file:///opt/miniconda3/conda-bld/jupyter_core_1764588284370/work
+kiwisolver==1.5.1
+matplotlib==3.11.2
+matplotlib-inline @ file:///Users/ec2-user/croot/matplotlib-inline_1793377082209/work
+narwhals==2.30.0
+nest-asyncio2 @ file:///Users/ec2-user/croot/nest-asyncio2_1785322365244/work
+numpy==2.5.5
+packaging==26.3
+pandas==3.1.2
+parso @ file:///Users/ec2-user/croot/parso_1778674010885/work
+pexpect @ file:///opt/miniconda3/conda-bld/pexpect_1762535936277/work
+pillow==13.0.0
+platformdirs @ file:///Users/ec2-user/croot/platformdirs_1793879473793/work
+prompt_toolkit @ file:///Users/ec2-user/croot/prompt-toolkit-split_1785325119030/work
+psutil @ file:///Users/ec2-user/croot/psutil_1793379855714/work
+ptyprocess @ file:///opt/miniconda3/conda-bld/ptyprocess_1762424170819/work/dist/ptyprocess-0.7.0-py2.py3-none-any.whl#sha256=3470be7f810474c8a2ecfcd6e02acc6aea8483ab595417fa4e336362a349933e
+pure_eval @ file:///Users/ec2-user/croot/pure_eval_1791208562937/work
+Pygments @ file:///Users/ec2-user/croot/pygments_1790343971033/work
+pyparsing==3.3.3
+python-dateutil @ file:///Users/ec2-user/croot/python-dateutil_1794240145355/work
+pyzmq @ file:///Users/ec2-user/croot/pyzmq_1789390532163/work
+scikit-learn==1.9.1
+scipy==1.18.1
+seaborn==0.13.2
+setuptools==84.2.1
+stack_data @ file:///Users/ec2-user/croot/stack_data_1793366267602/work
+threadpoolctl==3.8.0
+tornado @ file:///Users/ec2-user/croot/tornado_1794902099509/work
+traitlets @ file:///Users/ec2-user/croot/traitlets_1793013020830/work
+typing_extensions @ file:///Users/ec2-user/croot/typing_extensions_1784101000785/work
+tzdata @ file:///home/task_179371895666212/croot/python-tzdata_1793719013140/work
+wcwidth @ file:///Users/ec2-user/croot/wcwidth_1794229180906/work
+wheel==0.48.0
