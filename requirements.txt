@@ -39,6 +39,7 @@ scipy==1.18.1
 seaborn==0.13.2
 setuptools==84.2.1
 stack_data @ file:///Users/ec2-user/croot/stack_data_1793366267602/work
+tabulate==0.10.0
 threadpoolctl==3.8.0
 tornado @ file:///Users/ec2-user/croot/tornado_1794902099509/work
 traitlets @ file:///Users/ec2-user/croot/traitlets_1793013020830/work
@@ -46,3 +47,4 @@ typing_extensions @ file:///Users/ec2-user/croot/typing_extensions_1784101000785
 tzdata @ file:///home/task_179371895666212/croot/python-tzdata_1793719013140/work
 wcwidth @ file:///Users/ec2-user/croot/wcwidth_1794229180906/work
 wheel==0.48.0
+xgboost==3.4.1
