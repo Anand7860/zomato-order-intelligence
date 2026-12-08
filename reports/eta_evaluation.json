@@ -1,0 +1,28 @@
+{
+    "selected_model": "Lasso",
+    "params": {
+        "alpha": 0.005179474679231213,
+        "copy_X": true,
+        "fit_intercept": true,
+        "max_iter": 20000,
+        "positive": false,
+        "precompute": false,
+        "random_state": null,
+        "selection": "cyclic",
+        "tol": 0.0001,
+        "warm_start": false
+    },
+    "cv_rmse": 4.791171550710022,
+    "validation_rmse": 4.780212556788868,
+    "baseline_test_rmse": 14.749624085190185,
+    "test_rmse": 4.919966400725705,
+    "test_mae": 3.5346839610596543,
+    "test_r2": 0.8887253903807275,
+    "improvement_percent": 66.6434454714968,
+    "residual_mean": -0.04456421564011262,
+    "residual_std": 4.920793270494649,
+    "residual_widening": true,
+    "model_size_mb": 0.003317,
+    "model_sha256": "2240501c27cb24620d45435af94a34c8b2c25355664d341b3e93a9b4c8784cc3",
+    "data_version": "00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d"
+}
