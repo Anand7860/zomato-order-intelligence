@@ -1,0 +1,6 @@
+Feature,Mean_Absolute_SHAP
+num__distance_km,0.84889275
+num__order_value_inr,0.7895266
+num__rider_load,0.6052823
+cat__payment_mode_cod,0.48836192
+num__prep_time_min,0.44061127

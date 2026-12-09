@@ -1,4 +1,8 @@
 from pathlib import Path
+import json
+import hashlib
+import joblib
+import shap
 
 import numpy as np
 
@@ -42,6 +46,7 @@ from sklearn.utils.class_weight import compute_class_weight
 
 from sklearn.model_selection import StratifiedKFold
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.tree import DecisionTreeClassifier, export_text
 from imblearn.over_sampling import SMOTE
 from imblearn.pipeline import Pipeline as ImbalancedPipeline
 from xgboost import XGBClassifier
@@ -865,8 +870,10 @@ def cross_validate_cancel_models(train):
     print("\nCROSS-VALIDATION LEADERBOARD")
     print(summary.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
     best = str(summary.loc[0, "Model"])
-    gap = float(summary.loc[0, "PR_AUC"] - summary.loc[1, "PR_AUC"])
-    std = float(summary.loc[0, "PR_AUC_STD"])
+    pr_auc_values = summary["PR_AUC"].to_numpy(dtype=np.float64)
+    std_values = summary["PR_AUC_STD"].to_numpy(dtype=np.float64)
+    gap = float(pr_auc_values[0] - pr_auc_values[1])
+    std = float(std_values[0])
     print(f"\nSelected model: {best}")
     print(f"Top-two mean PR-AUC gap: {gap:.6f}")
     print(f"Winner fold standard deviation: {std:.6f}")
@@ -881,6 +888,208 @@ def cross_validate_cancel_models(train):
     summary.to_csv(reports / "cancel_cv_summary.csv", index=False)
     print("\nTASK 12 COMPLETED SUCCESSFULLY")
     return summary, best, oof_predictions[best]
+
+
+def decision_tree_analysis(train, test):
+    print("\n" + "=" * 60)
+    print("DECISION TREE AND PRUNING")
+    print("=" * 60)
+    y_train, y_test = train[TARGET], test[TARGET]
+    freq_counts = train["restaurant_id"].value_counts().to_dict()
+    proportions = y_train.value_counts(normalize=True).to_numpy()
+    manual_gini = float(1 - np.sum(proportions ** 2))
+    rows = []
+    rules = ""
+    for name, estimator in [
+        ("Unpruned", DecisionTreeClassifier(criterion="gini", random_state=SEED)),
+        ("Pruned", DecisionTreeClassifier(criterion="gini", max_depth=4,
+                                         min_samples_leaf=30, random_state=SEED))
+    ]:
+        pipeline = make_pipeline(estimator, freq_counts, linear_family=False)
+        pipeline.fit(train, y_train)
+        tree = pipeline.named_steps["model"]
+        train_prob = np.asarray(pipeline.predict_proba(train))[:, 1]
+        test_prob = np.asarray(pipeline.predict_proba(test))[:, 1]
+        train_ap = float(average_precision_score(y_train, train_prob))
+        test_ap = float(average_precision_score(y_test, test_prob))
+        root_gini = float(tree.tree_.impurity[0])
+        np.testing.assert_allclose(root_gini, manual_gini, atol=1e-9, rtol=0)
+        print(f"{name}: manual Gini={manual_gini:.10f}, library Gini={root_gini:.10f}")
+        print("Root Gini assertion: PASSED")
+        rows.append({"Model": name, "Train_PR_AUC": train_ap,
+                     "Test_PR_AUC": test_ap, "Gap": train_ap-test_ap,
+                     "Depth": tree.get_depth(), "Leaves": tree.get_n_leaves(),
+                     "Manual_Gini": manual_gini, "Root_Gini": root_gini})
+        if name == "Pruned":
+            names = pipeline.named_steps["preprocessor"].get_feature_names_out().tolist()
+            rules = export_text(tree, feature_names=names, max_depth=4)
+            print("\nPRUNED TREE RULES\n" + rules)
+    summary = pd.DataFrame(rows)
+    print("\nTREE COMPARISON")
+    print(summary.to_string(index=False))
+    print(f"Gap reduction: {rows[0]['Gap'] - rows[1]['Gap']:.6f}")
+    reports = ROOT / "reports"
+    reports.mkdir(exist_ok=True)
+    summary.to_csv(reports / "cancel_tree_comparison.csv", index=False)
+    (reports / "cancel_tree_rules.txt").write_text(rules, encoding="utf-8")
+    print("Tree results are reporting only; CV winner remains unchanged.")
+    print("TASK 13 COMPLETED SUCCESSFULLY")
+    return summary
+
+
+def threshold_metrics(y, probabilities, threshold):
+    predictions = (np.asarray(probabilities) >= threshold).astype(int)
+    matrix = confusion_matrix(y, predictions, labels=[0, 1])
+    tn, fp, fn, tp = map(int, matrix.ravel())
+    return {"Threshold": float(threshold), "TN": tn, "FP": fp,
+            "FN": fn, "TP": tp,
+            "Precision": float(precision_score(y, predictions, zero_division=0)),
+            "Recall": float(recall_score(y, predictions, zero_division=0)),
+            "Cost_per_1000": (FALSE_NEGATIVE_COST * fn + FALSE_POSITIVE_COST * fp) / len(y) * 1000}
+
+
+def threshold_optimisation(train, test, best_model_name, best_oof):
+    print("\n" + "=" * 60)
+    print("BUSINESS COST-BASED THRESHOLD OPTIMISATION")
+    print("=" * 60)
+    y_train = train[TARGET]
+    oof = np.asarray(best_oof)
+    assert oof.shape == (len(train),)
+    assert np.isfinite(oof).all() and ((oof >= 0) & (oof <= 1)).all()
+    thresholds = np.arange(5, 96) / 100
+    assert len(thresholds) == 91
+    sweep = pd.DataFrame([threshold_metrics(y_train, oof, t) for t in thresholds])
+    ranked = sweep.sort_values(["Cost_per_1000", "Threshold"], kind="stable")
+    chosen = float(ranked["Threshold"].to_numpy(dtype=np.float64)[0])
+    chosen_cost = float(ranked["Cost_per_1000"].to_numpy(dtype=np.float64)[0])
+    print("\nTOP FIVE TRAINING OOF THRESHOLDS")
+    print(ranked.head(5).to_string(index=False))
+    print(f"Selected threshold: {chosen:.2f}")
+    print(f"Training OOF cost per 1000: INR {chosen_cost:.2f}")
+    print("Threshold selection uses training OOF predictions only.")
+    pipeline = make_cancel_candidate(best_model_name, train)
+    pipeline.fit(train, y_train)
+    probabilities = np.asarray(pipeline.predict_proba(test))[:, 1]
+    rows = []
+    for label, t in [("Default", 0.5), ("Optimised", chosen)]:
+        row = threshold_metrics(test[TARGET], probabilities, t)
+        rows.append({"Policy": label, **row})
+        print(f"\n{label.upper()} THRESHOLD: {t:.2f}")
+        print(np.array([[row["TN"], row["FP"]], [row["FN"], row["TP"]]]))
+        print(f"Precision: {row['Precision']:.6f}")
+        print(f"Recall: {row['Recall']:.6f}")
+        print(f"Cost per 1000: INR {row['Cost_per_1000']:.2f}")
+    comparison = pd.DataFrame(rows)
+    print("\nTEST THRESHOLD COMPARISON")
+    print(comparison.to_string(index=False))
+    print(f"Test cost savings per 1000: INR {rows[0]['Cost_per_1000'] - rows[1]['Cost_per_1000']:.2f}")
+    reports = ROOT / "reports"
+    models = ROOT / "models"
+    reports.mkdir(exist_ok=True)
+    models.mkdir(exist_ok=True)
+    sweep.to_csv(reports / "cancel_threshold_sweep.csv", index=False)
+    comparison.to_csv(reports / "cancel_threshold_test.csv", index=False)
+    (models / "cancel_threshold.json").write_text(json.dumps({
+        "threshold": chosen, "model": best_model_name,
+        "selection_method": "minimum training OOF cost per 1000 orders",
+        "oof_cost_per_1000": chosen_cost, "false_negative_cost": FALSE_NEGATIVE_COST,
+        "false_positive_cost": FALSE_POSITIVE_COST, "tie_break": "lower threshold"
+    }, indent=2) + "\n", encoding="utf-8")
+    print("Threshold sweep coverage: 91/91")
+    print("Saved models/cancel_threshold.json")
+    print("TASK 14 COMPLETED SUCCESSFULLY")
+    return pipeline, chosen, sweep, comparison
+
+
+# Assignment Task 15: SHAP explanation of the XGBoost challenger
+
+def shap_analysis(train, test):
+    print("\n" + "=" * 60)
+    print("SHAP EXPLAINABILITY — XGBOOST CHALLENGER")
+    print("=" * 60)
+    pipeline = make_cancel_candidate("XGBoost", train)
+    pipeline.fit(train, train[TARGET])
+    features = pipeline.named_steps["features"].transform(test)
+    preprocessor = pipeline.named_steps["preprocessor"]
+    X = np.asarray(preprocessor.transform(features))
+    names = np.asarray(preprocessor.get_feature_names_out())
+    model = pipeline.named_steps["model"]
+    explainer = shap.TreeExplainer(model, model_output="raw")
+    values = np.asarray(explainer.shap_values(X, check_additivity=False))
+    base = float(np.asarray(explainer.expected_value).reshape(-1)[0])
+    margins = np.asarray(model.predict(X, output_margin=True))
+    probabilities = np.asarray(model.predict_proba(X))[:, 1]
+    assert values.shape == X.shape
+    importance = pd.DataFrame({"Feature": names, "Mean_Absolute_SHAP": np.abs(values).mean(axis=0)}).sort_values("Mean_Absolute_SHAP", ascending=False).head(5)
+    print("\nGLOBAL TOP FIVE FEATURES")
+    print(importance.to_string(index=False))
+    order_ids = test["order_id"].to_numpy(dtype=np.int64)
+    order = np.argsort(probabilities, kind="stable")
+    positions = [("Highest", int(order[-1])), ("Median", int(order[len(order)//2])), ("Lowest", int(order[0]))]
+    rows = []
+    for label, i in positions:
+        reconstructed = base + float(values[i].sum())
+        np.testing.assert_allclose(reconstructed, margins[i], atol=1e-4, rtol=0)
+        top = np.argsort(-np.abs(values[i]), kind="stable")[:3]
+        print(f"\n{label.upper()} RISK ORDER: {order_ids[i]}")
+        print(f"Probability: {probabilities[i]:.6f} | Base: {base:.6f} | Raw margin: {margins[i]:.6f}")
+        print(f"Reconstructed margin: {reconstructed:.6f} | Additivity assertion: PASSED")
+        phrases = []
+        row = {"Risk": label, "Order_ID": int(order_ids[i]), "Probability": float(probabilities[i]), "Base": base, "Raw_Margin": float(margins[i]), "SHAP_Sum": float(values[i].sum()), "Reconstructed_Margin": reconstructed}
+        for rank, j in enumerate(top, 1):
+            name = str(names[j])
+            contribution = float(values[i, j])
+            print(f"{rank}. {name}: {contribution:+.6f}")
+            row[f"Feature_{rank}"] = name
+            row[f"Contribution_{rank}"] = contribution
+            readable = name.split("__", 1)[-1].replace("_", " ")
+            direction = "raised" if contribution > 0 else "lowered" if contribution < 0 else "did not change"
+            phrases.append(f"the observed {readable} {direction} risk")
+        sentence = f"The XGBoost model estimates {probabilities[i]:.4%} cancellation risk; " + ", ".join(phrases) + " relative to its baseline."
+        print(sentence)
+        row["Explanation"] = sentence
+        rows.append(row)
+    reports = ROOT / "reports"
+    reports.mkdir(exist_ok=True)
+    importance.to_csv(reports / "cancel_shap_global.csv", index=False)
+    pd.DataFrame(rows).to_csv(reports / "cancel_shap_local.csv", index=False)
+    print("SHAP additivity assertions: 3/3 PASSED (raw log-odds margins)")
+    print("XGBoost is explanatory only; selected production model remains unchanged.")
+    print("TASK 15 COMPLETED SUCCESSFULLY")
+    return importance, pd.DataFrame(rows)
+
+
+def save_cancel_model(pipeline, threshold, train, test, model_name):
+    print("\nMODEL SAVING AND RELOAD VERIFICATION")
+    models = ROOT / "models"
+    models.mkdir(exist_ok=True)
+    path = models / "cancel_pipeline.joblib"
+    first = pipeline.steps[0][1]
+    assert isinstance(first, FunctionTransformer)
+    params = first.get_params(deep=False)
+    assert params["func"] is build_features
+    kw_args = params["kw_args"]
+    assert isinstance(kw_args, dict)
+    expected_counts = train["restaurant_id"].value_counts().to_dict()
+    assert kw_args["freq_counts"] == expected_counts
+    config = json.loads((models / "cancel_threshold.json").read_text())
+    assert config["threshold"] == threshold and config["model"] == model_name
+    sample = test.head(5)
+    before = np.asarray(pipeline.predict_proba(sample))[:, 1]
+    joblib.dump(pipeline, path, compress=3)
+    assert path.stat().st_size < 25_000_000
+    loaded = joblib.load(path)
+    after = np.asarray(loaded.predict_proba(sample))[:, 1]
+    np.testing.assert_allclose(before, after, atol=1e-9, rtol=0)
+    np.testing.assert_array_equal(before >= threshold, after >= threshold)
+    assert np.isfinite(after).all()
+    print(pd.DataFrame({"order_id": sample["order_id"].to_numpy(), "before": before, "after": after, "flag": (after >= threshold).astype(int)}).to_string(index=False))
+    print("Saved:", path)
+    print("Model bytes:", path.stat().st_size)
+    print("SHA256:", hashlib.sha256(path.read_bytes()).hexdigest())
+    print("Feature transformer and training frequency counts: PASSED")
+    print("Reload probability and flag assertions: PASSED")
+    print("TASK 16 COMPLETED SUCCESSFULLY")
 
 
 def main():
@@ -928,7 +1137,17 @@ def main():
 
     cv_results, best_model_name, best_oof = cross_validate_cancel_models(train)
 
-    print("\nTASKS 9 THROUGH 12 COMPLETED SUCCESSFULLY")
+    tree_results = decision_tree_analysis(train, test)
+
+    final_pipeline, threshold, threshold_sweep, threshold_results = threshold_optimisation(
+        train, test, best_model_name, best_oof
+    )
+
+    shap_global, shap_local = shap_analysis(train, test)
+
+    save_cancel_model(final_pipeline, threshold, train, test, best_model_name)
+
+    print("\nTASKS 9 THROUGH 16 COMPLETED SUCCESSFULLY")
 
 if __name__ == "__main__":
     main()

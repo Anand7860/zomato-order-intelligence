@@ -103,3 +103,98 @@ The synthetic dataset is reproducible using random seed 2026.
 PYTHONPATH=. python scripts/data_inspection.py
 PYTHONPATH=. python scripts/orders_inspection.py
 ```
+
+
+
+## Part A - Data Foundation and Statistical Audit
+
+Part A converts the raw synthetic order dataset into
+validated, reproducible training and testing datasets.
+
+### Implemented Operations
+
+- Exact duplicate removal
+- String standardisation
+- Data type correction
+- Invalid record removal
+- Data validation assertions
+- Stratified 80/20 train-test split
+- IQR outlier detection
+- Median and mode imputation
+- Pandas merging and aggregation
+- NumPy vectorised analysis
+- Exploratory statistical analysis
+- Hypothesis testing and confidence intervals
+
+### Data Leakage Prevention
+
+Outlier fences, imputation values and exploratory
+statistics are calculated using training data only.
+
+The test dataset is reserved for final model evaluation.
+
+### Reproduction Commands
+
+Run from the repository root:
+
+```bash
+PYTHONPATH=. python scripts/partA_clean_and_audit.py
+PYTHONPATH=. python scripts/partA_statistics.py
+```
+
+Expected completion messages:
+
+- PART A CLEANING COMPLETED
+- PART A STATISTICAL ANALYSIS COMPLETED
+
+### Generated Files
+
+| File | Description |
+|---|---|
+| data/train.csv | Training data retaining missing values |
+| data/test.csv | Testing data retaining missing values |
+| data/train_imputed.csv | Imputed training data |
+| data/test_imputed.csv | Imputed testing data |
+| reports/partA_data_audit.md | Complete statistical audit |
+
+### Project Status
+
+Part A completed.
+
+
+
+## Part B — Cancellation Risk Classification
+
+### Reproduction
+
+```bash
+PYTHONPATH=. python -u scripts/partB_cancel_risk.py
+PYTHONPATH=. python -u scripts/check_cancel_model.py
+```
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Selected model | Logistic Regression |
+| Mean CV PR-AUC | 0.262764 |
+| Test PR-AUC | 0.339363 |
+| Test ROC-AUC | 0.811023 |
+| Optimised threshold | 0.11 |
+| Recall | 56.05% |
+| Precision | 22.74% |
+| Cost per 1000 orders | INR 5336.54 |
+| Cost reduction vs baseline | 32.25% |
+| Model size | 3398 bytes |
+
+Five classification approaches were compared using stratified cross-validation. The final threshold was selected using training out-of-fold predictions and asymmetric business costs.
+
+SHAP explainability was performed using an XGBoost challenger.
+
+### Saved Artifacts
+
+- models/cancel_pipeline.joblib
+- models/cancel_threshold.json
+- reports/partB_cancel_risk.md
+
+All Tasks 9–16 completed successfully.

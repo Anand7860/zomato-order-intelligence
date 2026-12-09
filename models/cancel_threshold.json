@@ -1,0 +1,9 @@
+{
+  "threshold": 0.11,
+  "model": "Default Logistic",
+  "selection_method": "minimum training OOF cost per 1000 orders",
+  "oof_cost_per_1000": 5676.734949832776,
+  "false_negative_cost": 120,
+  "false_positive_cost": 15,
+  "tie_break": "lower threshold"
+}

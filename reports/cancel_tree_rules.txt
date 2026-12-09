@@ -1,0 +1,43 @@
+|--- num__distance_km <= 1.52
+|   |--- cat__payment_mode_cod <= 0.50
+|   |   |--- num__order_value_inr <= 0.02
+|   |   |   |--- num__rider_load <= 0.36
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__rider_load >  0.36
+|   |   |   |   |--- class: 0
+|   |   |--- num__order_value_inr >  0.02
+|   |   |   |--- num__rider_load <= 1.07
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__rider_load >  1.07
+|   |   |   |   |--- class: 0
+|   |--- cat__payment_mode_cod >  0.50
+|   |   |--- num__rider_load <= 1.78
+|   |   |   |--- num__order_value_inr <= 0.05
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  0.05
+|   |   |   |   |--- class: 0
+|   |   |--- num__rider_load >  1.78
+|   |   |   |--- num__order_value_inr <= -0.07
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  -0.07
+|   |   |   |   |--- class: 1
+|--- num__distance_km >  1.52
+|   |--- num__rider_load <= 0.36
+|   |   |--- cat__payment_mode_cod <= 0.50
+|   |   |   |--- num__order_value_inr <= -0.00
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  -0.00
+|   |   |   |   |--- class: 0
+|   |   |--- cat__payment_mode_cod >  0.50
+|   |   |   |--- num__order_value_inr <= -0.16
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  -0.16
+|   |   |   |   |--- class: 0
+|   |--- num__rider_load >  0.36
+|   |   |--- num__order_value_inr <= -0.27
+|   |   |   |--- class: 0
+|   |   |--- num__order_value_inr >  -0.27
+|   |   |   |--- num__hour_cos <= -0.82
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__hour_cos >  -0.82
+|   |   |   |   |--- class: 0
