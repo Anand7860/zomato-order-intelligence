@@ -370,3 +370,48 @@ The complete preprocessing and prediction pipeline can be loaded without retrain
 The selected Lasso model reduces test RMSE by 66.64%, exceeding the required 30% improvement target. It achieves test RMSE of 4.92 minutes, MAE of 3.53 minutes and R² of 0.8887.
 
 The model is suitable for integration into the capstone's FastAPI demonstration, subject to the stated feature availability assumptions and deployment validation.
+
+## Part B — Stage 1: ETA Regression
+
+Eight regression approaches were evaluated using five-fold cross-validation, grid search and randomised hyperparameter search.
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Selected model | Lasso Regression |
+| Baseline test RMSE | 14.7496 |
+| Final test RMSE | 4.9200 |
+| Test MAE | 3.5347 |
+| Test R² | 0.8887 |
+| RMSE improvement | 66.64% |
+| Total experiment records | 80 |
+| Model size | 3,317 bytes |
+
+The model exceeded the required 30% RMSE improvement target.
+
+### Reproduce Model Training
+
+```bash
+PYTHONPATH=. python scripts/partB_eta_regression.py
+```
+
+### Verify Saved Model
+
+```bash
+PYTHONPATH=. python scripts/check_eta_model.py
+```
+
+### Generated Artefacts
+
+- `src/features.py`
+- `scripts/partB_eta_regression.py`
+- `scripts/check_eta_model.py`
+- `models/eta_pipeline.joblib`
+- `experiments/experiment_log.csv`
+- `reports/partB_eta_model.md`
+- `reports/eta_evaluation.json`
+- `reports/eta_city_metrics.csv`
+- `reports/eta_distance_metrics.csv`
+
+Status: ETA regression implementation completed, achieving a 66.64% reduction in test RMSE.
