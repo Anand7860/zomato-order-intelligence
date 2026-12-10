@@ -198,3 +198,72 @@ SHAP explainability was performed using an XGBoost challenger.
 - reports/partB_cancel_risk.md
 
 All Tasks 9–16 completed successfully.
+
+## Part B — Stage 3: PyTorch Neural Network Challenger
+
+A multilayer perceptron was developed to challenge the existing cancellation-risk Logistic Regression model.
+
+### Architecture and training configuration
+
+- Input features: 25
+- Hidden layers: 64 and 32 neurons
+- Activation: ReLU
+- Normalisation: BatchNorm before ReLU
+- Initialisation: He (Kaiming)
+- Trainable parameters: 3,969
+- Loss: Weighted BCEWithLogitsLoss
+- Positive class weight: 14.277445
+- Optimiser: Adam
+- Batch size: 256
+- Initial learning rate: 0.001
+- Scheduler: ReduceLROnPlateau
+- Early stopping patience: 8
+- Random seed: 42
+
+### Training results
+
+| Metric | Result |
+|---|---:|
+| Training samples | 7,654 |
+| Validation samples | 1,914 |
+| Test samples | 2,392 |
+| Best epoch | 11 |
+| Early stopping epoch | 19 |
+| Best validation PR-AUC | 0.301346 |
+| Selected neural threshold | 0.71 |
+| Checkpoint size | 22,517 bytes |
+| Maximum checkpoint reload logit difference | 0.0 |
+
+### Final model comparison
+
+| Metric | Logistic Regression | Neural MLP |
+|---|---:|---:|
+| PR-AUC | 0.339363 | 0.304347 |
+| Precision | 0.227390 | 0.253521 |
+| Recall | 0.560510 | 0.458599 |
+| Threshold | 0.11 | 0.71 |
+| Cost per 1,000 orders (INR) | 5336.54 | 5593.65 |
+
+### Production recommendation
+
+Retain Logistic Regression for production serving because it achieves higher test PR-AUC, higher recall, lower estimated operating cost and better interpretability. The neural network remains a documented challenger.
+
+The neural threshold was selected using validation predictions only. The fitted Stage 2 preprocessing was reused as required by the assignment. Its fitting statistics include the neural validation subset but exclude the independent test set.
+
+### Reproduction commands
+
+```bash
+PYTHONPATH=. python scripts/partB_neural_challenger.py
+PYTHONPATH=. python scripts/check_neural_model.py
+```
+
+The training script reproduces the neural network checkpoint, training history, threshold sweep, model comparison and Markdown report. The verification script checks the saved model and reproduces its test metrics without retraining.
+
+### Output files
+
+- `models/cancel_mlp.pt`
+- `models/cancel_mlp_threshold.json`
+- `reports/partB_neural_challenger.md`
+- `reports/neural_training_history.csv`
+- `reports/neural_threshold_sweep.csv`
+- `reports/neural_model_comparison.csv`
