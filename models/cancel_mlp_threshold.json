@@ -1,0 +1,9 @@
+{
+  "threshold": 0.71,
+  "selection_method": "minimum validation cost; ties lower threshold",
+  "validation_cost_per_1000": 5188.08777429467,
+  "false_negative_cost": 120,
+  "false_positive_cost": 15,
+  "input_dim": 25,
+  "preprocessing_sha256": "3b99491994b81142f660f3422e67ac935e38e2864594aa78bf01050234384db2"
+}
