@@ -1,0 +1,4 @@
+cluster,segment_name,customer_count,customer_share_pct,monthly_orders,avg_order_value_inr,promo_share,late_night_share,recommended_action
+0,Premium Late-Night Customers,338,18.777777777777775,5.0759763313609465,647.2679289940828,0.1501183431952663,0.4015976331360947,Increase late-night availability of premium restaurants and offer curated high-value meal recommendations.
+1,Occasional Customers,842,46.77777777777778,3.063040380047506,280.61847980997624,0.10084323040380047,0.05445368171021378,Run a personalised re-engagement campaign with recommendations from affordable restaurants to increase order frequency.
+2,Frequent Promotion Seekers,620,34.44444444444444,9.007887096774194,421.3138064516129,0.45079032258064516,0.09741935483870967,Offer targeted loyalty coupons with minimum basket values to encourage repeat purchases while protecting margins.
