@@ -147,3 +147,82 @@ information and obscure some customer differences.
 - Business profile assertions: PASSED
 - Explained variance sum assertion: PASSED
 - PCA centroid assertion: PASSED
+
+## Task 3 — Anomaly Detection
+
+### Dataset preparation
+
+The cleaned training and test datasets were combined into 11,960 orders.
+Missing values in the five features were imputed using combined-data medians.
+This is retrospective unsupervised analysis, not held-out predictive evaluation.
+
+| feature | median |
+| --- | --- |
+| items | 4.0 |
+| order_value_inr | 710.0 |
+| distance_km | 3.55 |
+| prep_time_min | 18.2 |
+| rider_load | 2.0 |
+
+### Detection methods
+
+- Z-score: absolute Z-score greater than 3, population standard deviation.
+- IQR: outside Q1 minus 1.5 IQR and Q3 plus 1.5 IQR.
+- Isolation Forest: 100 trees, contamination 0.01, seed 42, five features.
+
+### Z-score statistics
+
+- Mean: 1019.227759
+- Standard deviation: 2721.371324
+- Lower boundary: -7144.886212
+- Upper boundary: 9183.341730
+
+### IQR statistics
+
+- Q1: 405.000000
+- Q3: 1064.000000
+- IQR: 659.000000
+- Lower fence: -583.500000
+- Upper fence: 2052.500000
+
+### Ground-truth evaluation
+
+Ground truth was used for evaluation, not detector fitting.
+
+- Original injected anomalies: 120
+- Known anomalies in cleaned data: 120
+- Known anomalies absent after cleaning: 0
+
+| method | flagged_count | true_positives | false_positives | false_negatives | precision | recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Z-score | 120 | 120 | 0 | 0 | 1.0 | 1.0 | 1.0 |
+| IQR | 156 | 120 | 36 | 0 | 0.769231 | 1.0 | 0.869565 |
+| Isolation Forest (0.01) | 120 | 117 | 3 | 3 | 0.975 | 0.975 | 0.975 |
+
+Manual metric assertions: PASSED.
+
+## Task 4 — Sensitivity Analysis
+
+| contamination | flagged_count | true_positives | false_positives | false_negatives | precision | recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.005 | 60 | 60 | 0 | 60 | 1.0 | 0.5 | 0.666667 |
+| 0.01 | 120 | 117 | 3 | 3 | 0.975 | 0.975 | 0.975 |
+| 0.02 | 240 | 120 | 120 | 0 | 0.5 | 1.0 | 0.666667 |
+
+Contamination controls the expected flagged proportion and review volume.
+
+### Skewness and masking evidence
+
+- Part A training skewness: 10.577801
+- Combined order-value skewness: 10.456630
+- Mean including anomalies: 1019.227759
+- Mean excluding known anomalies: 758.640541
+- Standard deviation including anomalies: 2721.371324
+- Standard deviation excluding known anomalies: 432.478557
+- Standard deviation inflation: 6.292500 times
+
+Excluding known anomalies is a retrospective diagnostic only.
+
+### Deployment recommendation
+
+I recommend deploying Z-score as the primary detector for this synthetic dataset because it achieves precision, recall and F1 of 1.000, outperforming IQR (F1 0.869565) and Isolation Forest (F1 0.975). Isolation Forest at contamination 0.01 remains a useful multivariate challenger. Z-score can fail on strongly skewed distributions because extreme observations inflate the mean and standard deviation, potentially masking less extreme anomalies. These conditions are present here: Part A skewness is 10.577801, and known anomalies inflate standard deviation by 6.29 times. Nevertheless, all 120 injected anomalies are detected. Real-world deployment requires further validation on representative data before automated decisions are made.
