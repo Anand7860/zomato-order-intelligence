@@ -1,0 +1,3 @@
+model,test_RMSE
+Global Mean Baseline,1.1751047618172348
+Item-Based Collaborative Filtering,1.0054501941710439

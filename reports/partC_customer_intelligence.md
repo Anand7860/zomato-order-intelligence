@@ -226,3 +226,118 @@ Excluding known anomalies is a retrospective diagnostic only.
 ### Deployment recommendation
 
 I recommend deploying Z-score as the primary detector for this synthetic dataset because it achieves precision, recall and F1 of 1.000, outperforming IQR (F1 0.869565) and Isolation Forest (F1 0.975). Isolation Forest at contamination 0.01 remains a useful multivariate challenger. Z-score can fail on strongly skewed distributions because extreme observations inflate the mean and standard deviation, potentially masking less extreme anomalies. These conditions are present here: Part A skewness is 10.577801, and known anomalies inflate standard deviation by 6.29 times. Nevertheless, all 120 injected anomalies are detected. Real-world deployment requires further validation on representative data before automated decisions are made.
+
+## Task 5 — Item-Based Collaborative Filtering
+
+### Rating dataset and matrix sparsity
+
+- Users: 2996
+- Restaurants: 80
+- Observed ratings: 19694
+- Possible ratings: 239680
+- Missing ratings: 219986
+- Matrix density: 8.216789%
+- Matrix sparsity: 91.783211%
+
+The rating-panel user IDs are independent of
+the customer IDs used for segmentation.
+
+### Evaluation protocol
+
+- Random 80/20 rating split, seed 42.
+- Training ratings: 15755
+- Test ratings: 3939
+- Training-test rating overlap: zero.
+
+The global mean, user means and item similarities
+were fitted using training ratings only.
+
+### Recommendation algorithm
+
+Each user's observed ratings were mean-centred
+using that user's training mean. Unrated entries
+were then replaced by zero for item-item cosine
+similarity.
+
+For each target restaurant, only previously rated
+restaurants with positive similarity were eligible.
+The highest ten similarities were retained, with
+ties broken by smaller restaurant ID.
+
+Predictions equal the user's mean plus the
+similarity-weighted centred ratings divided by
+the sum of absolute neighbour similarities.
+
+If no positive neighbour exists, the user's mean
+is returned. An unseen user receives the global
+training mean. An unseen restaurant receives the
+known user's mean.
+
+Predictions are not clipped to the rating scale.
+
+### Test RMSE comparison
+
+| model | test_RMSE |
+| --- | --- |
+| Global Mean Baseline | 1.175105 |
+| Item-Based Collaborative Filtering | 1.005450 |
+
+- Global-mean RMSE: 1.175105
+- Item-based RMSE: 1.005450
+- Relative RMSE improvement: 14.44%
+
+The item-based predictor has lower RMSE than the global-mean baseline, with a 14.44% reduction. Despite matrix sparsity of 91.78%, observed rating overlaps provide useful restaurant similarity information. Mean centring also accounts for differences in individual rating habits.
+
+### Final top-five restaurant recommendations
+
+After test evaluation, a separate recommender was
+fitted on all available ratings. Restaurants
+already rated anywhere in interactions.csv were
+excluded from each user's recommendation list.
+
+Recommendations were ordered by predicted rating
+rounded to six decimals, with ties broken by
+smaller restaurant ID.
+
+| user_id | rank | restaurant_id | predicted_rating |
+| --- | --- | --- | --- |
+| 1 | 1 | 71 | 2.469076 |
+| 1 | 2 | 58 | 2.343936 |
+| 1 | 3 | 56 | 2.288605 |
+| 1 | 4 | 46 | 2.282392 |
+| 1 | 5 | 6 | 2.278685 |
+| 2 | 1 | 42 | 4.781524 |
+| 2 | 2 | 68 | 4.723649 |
+| 2 | 3 | 10 | 4.698831 |
+| 2 | 4 | 8 | 4.680101 |
+| 2 | 5 | 59 | 4.644614 |
+| 3 | 1 | 1 | 4.000000 |
+| 3 | 2 | 11 | 4.000000 |
+| 3 | 3 | 12 | 4.000000 |
+| 3 | 4 | 13 | 4.000000 |
+| 3 | 5 | 14 | 4.000000 |
+
+### Verification
+
+- Weighted prediction formula: PASSED
+- Mean-centring assertion: PASSED
+- Similarity symmetry: PASSED
+- Training-test separation: PASSED
+- Positive-neighbour rule: PASSED
+- Cold-start and no-neighbour fallbacks: PASSED
+- Neighbour limit and tie-break: PASSED
+- RMSE calculation: PASSED
+- Previously rated item exclusion: PASSED
+- Fifteen final recommendations: PASSED
+- Assignment reference comparison: MATCH
+
+### Limitations
+
+The data are synthetic, and a random rating split
+does not measure future recommendation performance
+under changing customer preferences.
+
+Sparse rating histories can produce unreliable
+similarities or identical predictions. In
+particular, cold-start users receive non-personalised
+predictions based on the global mean.
