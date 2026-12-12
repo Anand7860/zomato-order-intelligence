@@ -1,0 +1,11 @@
+{
+  "strategy": "reranked",
+  "hit_rate_at_3": 0.875,
+  "mrr": 0.8619791666666667,
+  "golden_questions": 16,
+  "top_k": 10,
+  "rrf_k": 60,
+  "selection_rule": "Highest Hit Rate@3, then highest MRR, then simpler retriever on exact ties",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "cross_encoder_model": "cross-encoder/ms-marco-MiniLM-L6-v2"
+}

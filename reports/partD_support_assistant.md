@@ -328,3 +328,170 @@ not answer correctness or calibrated probability.
 
 Retrieval quality will be measured independently
 using the 16 golden questions in Task 3.
+
+## Task 3 — Retrieval Strategies and Measurement
+
+### Retrieval configuration
+
+All four retrieval strategies use the same
+18 indexed policy strings in the format
+`<doc_id>: <text>`.
+
+| Retriever | Implementation |
+| --- | --- |
+| Dense | Normalized MiniLM embeddings and cosine ChromaDB |
+| BM25 | BM25Okapi with letter-and-digit regex tokens |
+| Hybrid | Reciprocal Rank Fusion of dense and BM25 top 10 |
+| Reranked | Cross-encoder reranking of hybrid top 10 |
+
+The tokenizer uses `re.findall(r"[a-z0-9]+", text.lower())`.
+For example, ZPOL-GC-04 becomes zpol, gc and 04.
+Only documents with positive BM25 scores are returned.
+
+Reciprocal Rank Fusion uses k = 60 and
+one-based ranks. A document missing from one
+retriever receives zero contribution from that
+retriever.
+
+The cross-encoder model is
+`cross-encoder/ms-marco-MiniLM-L6-v2` and runs on CPU.
+It reranks existing hybrid candidates without
+introducing additional documents.
+
+### Evaluation protocol
+
+The evaluation uses all 16 questions in
+`data/golden_set.json`.
+
+Each retriever returns at most 10 policies.
+The expected document's rank is recorded.
+A document absent from the top 10 is a miss.
+
+Hit Rate@3 is the proportion of questions
+whose expected policy appears at ranks 1 to 3.
+
+MRR is the mean reciprocal rank, with a
+contribution of zero for missing documents.
+
+### Golden-set rank table
+
+| question_id | question | expected_doc_id | dense | bm25 | hybrid | reranked |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | I never received the paneer roll I paid for, can I get compensated? | ZPOL-RF-01 | 2 | 8 | 3 | 8 |
+| 2 | How long until my cancelled order's money comes back? | ZPOL-RF-02 | 1 | 3 | 2 | 1 |
+| 3 | The restaurant already started cooking and I cancelled, what do I get back? | ZPOL-RF-03 | 1 | 1 | 1 | 2 |
+| 4 | My food came 40 minutes later than promised, do I get anything? | ZPOL-DL-01 | 6 | 1 | 3 | 1 |
+| 5 | The delivery partner is not picking up calls | ZPOL-DL-02 | 5 | miss | 9 | 6 |
+| 6 | UPI debited my bank but there is no order in the app | ZPOL-PY-01 | 1 | 1 | 1 | 1 |
+| 7 | Can I pay cash for a 4,500 rupee party order? | ZPOL-PY-02 | 1 | 2 | 1 | 1 |
+| 8 | I want all my personal data erased | ZPOL-AC-01 | 1 | miss | 1 | 1 |
+| 9 | How can I change the mobile number linked to my profile? | ZPOL-AC-02 | 1 | 1 | 1 | 1 |
+| 10 | The dal was spoiled, until when can I complain? | ZPOL-QL-01 | 1 | miss | 8 | 1 |
+| 11 | I am allergic to peanuts, can the kitchen be told? | ZPOL-QL-02 | 1 | 2 | 1 | 1 |
+| 12 | I have two coupon codes, can both be applied to one order? | ZPOL-PR-01 | 1 | 1 | 1 | 1 |
+| 13 | What does ZPOL-GC-04 say? | ZPOL-GC-04 | 10 | 1 | 2 | 1 |
+| 14 | Which form is used for ZF-330 disputes? | ZPOL-RP-07 | 1 | 1 | 1 | 1 |
+| 15 | On which weekday do partners receive payouts? | ZPOL-RP-09 | 1 | 2 | 1 | 1 |
+| 16 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | ZPOL-PR-02 | 1 | 1 | 1 | 1 |
+
+### Retrieval strategy comparison
+
+| strategy | questions | hits_at_1 | hits_at_3 | hits_at_10 | misses | hit_rate_at_1 | hit_rate_at_3 | hit_rate_at_10 | mrr | mean_seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| reranked | 16 | 13 | 14 | 16 | 0 | 0.812500 | 0.875000 | 1.000000 | 0.861979 | 0.069463 |
+| hybrid | 16 | 10 | 14 | 16 | 0 | 0.625000 | 0.875000 | 1.000000 | 0.743924 | 0.031333 |
+| dense | 16 | 12 | 13 | 16 | 0 | 0.750000 | 0.812500 | 1.000000 | 0.810417 | 0.031212 |
+| bm25 | 16 | 8 | 12 | 13 | 3 | 0.500000 | 0.750000 | 0.812500 | 0.622396 | 0.000106 |
+
+### Best retriever
+
+Selected strategy: **reranked**
+
+- Hit Rate@3: 0.875000
+- MRR: 0.861979
+
+Selection prioritizes Hit Rate@3 because
+Task 4 will retrieve a small context for
+answer generation. MRR is the secondary
+criterion. Exact ties prefer the simpler
+retriever.
+
+### Failure analysis
+
+#### Question 5
+
+- Question: The delivery partner is not picking up calls
+- Expected policy: ZPOL-DL-02
+- Policy text: ZPOL-DL-02: If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.
+- Dense rank: 5
+- BM25 rank: miss
+- Hybrid rank: 9
+- Reranked rank: 6
+- Shared tokens: the
+- Unmatched query tokens: calls, delivery, is, not, partner, picking, up
+- Failed retrievers: dense, bm25, hybrid, reranked
+- Successful retrievers: None
+- Top-ranked documents: dense: ZPOL-SF-01; bm25: ZPOL-PY-02; hybrid: ZPOL-PY-02; reranked: ZPOL-PY-02
+
+Preliminary analysis: No retriever fixes the top-3 failure. Inspect vocabulary mismatch, missing exact terms and competing policies. A query rewrite or alias list may help.
+
+Manual semantic interpretation is required
+before finalizing this failure analysis.
+
+#### Question 10
+
+- Question: The dal was spoiled, until when can I complain?
+- Expected policy: ZPOL-QL-01
+- Policy text: ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.
+- Dense rank: 1
+- BM25 rank: miss
+- Hybrid rank: 8
+- Reranked rank: 1
+- Shared tokens: the
+- Unmatched query tokens: can, complain, dal, i, spoiled, until, was, when
+- Failed retrievers: bm25, hybrid
+- Successful retrievers: dense, reranked
+- Top-ranked documents: dense: ZPOL-QL-01; bm25: ZPOL-PY-01; hybrid: ZPOL-RF-01; reranked: ZPOL-QL-01
+
+Preliminary analysis: Possible vocabulary mismatch: semantic retrieval succeeds while keyword retrieval fails. Inspect the unmatched query terms.
+
+Manual semantic interpretation is required
+before finalizing this failure analysis.
+
+### Verification
+
+- Golden questions: 16
+- Retrieval strategies: 4
+- Expected-document rank outcomes: 64
+- Regex tokenizer assertions: PASSED
+- Positive BM25 score filter: PASSED
+- Independent RRF calculation: PASSED
+- Unique candidate IDs: PASSED
+- Candidate ranking order: PASSED
+- Cross-encoder candidate preservation: PASSED
+- Independent Hit Rate@3 calculation: PASSED
+- Independent MRR calculation: PASSED
+
+### Limitations
+
+The golden set contains only 16 questions
+and is used for both comparison and retriever
+selection. These results are not an independent
+estimate of performance on unseen questions.
+
+Cross-encoder reranking cannot recover a
+relevant document missing from the hybrid
+candidate set.
+
+Timing measurements include possible first-use
+model initialization and are not a controlled
+production latency benchmark.
+
+The preliminary failure analyses require
+manual review of policy meaning and vocabulary.
+
+### Reproduction
+
+Run from the repository root:
+
+    PYTHONPATH=. python scripts/partD_retrieval_evaluation.py

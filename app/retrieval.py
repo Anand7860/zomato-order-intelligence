@@ -394,3 +394,408 @@ def dense_retrieve(
         document["rank"] = rank
 
     return retrieved
+
+
+
+# ============================================================
+# PART D TASK 3: ADVANCED RETRIEVAL STRATEGIES
+# ============================================================
+
+from collections import defaultdict
+
+from rank_bm25 import BM25Okapi
+from sentence_transformers import CrossEncoder
+
+
+CROSS_ENCODER_MODEL = (
+    "cross-encoder/ms-marco-MiniLM-L6-v2"
+)
+
+RRF_K = 60
+RETRIEVAL_TOP_K = 10
+
+
+# ============================================================
+# TOKENIZATION
+# ============================================================
+
+def tokenize(text: str) -> list[str]:
+
+    return re.findall(
+        r"[a-z0-9]+",
+        text.lower()
+    )
+
+
+# ============================================================
+# BM25 INDEX
+# ============================================================
+
+@lru_cache(maxsize=1)
+def load_bm25_index():
+
+    documents = load_policy_documents()
+
+    tokenized_corpus = [
+        tokenize(doc["indexed_text"])
+        for doc in documents
+    ]
+
+    assert len(tokenized_corpus) == 18
+
+    assert all(tokenized_corpus)
+
+    bm25 = BM25Okapi(tokenized_corpus)
+
+    return documents, bm25
+
+
+# ============================================================
+# SPARSE RETRIEVAL: BM25
+# ============================================================
+
+def bm25_retrieve(
+    question: str,
+    top_k: int = RETRIEVAL_TOP_K
+) -> list[dict]:
+
+    if not question.strip():
+
+        raise ValueError(
+            "Question cannot be empty."
+        )
+
+    if top_k < 1:
+
+        raise ValueError(
+            "top_k must be at least 1."
+        )
+
+    documents, bm25 = load_bm25_index()
+
+    query_tokens = tokenize(question)
+
+    if not query_tokens:
+
+        return []
+
+    scores = np.asarray(
+        bm25.get_scores(query_tokens),
+        dtype=float
+    )
+
+    assert len(scores) == len(documents)
+
+    assert np.isfinite(scores).all()
+
+    results = []
+
+    for document, score in zip(
+        documents,
+        scores
+    ):
+
+        # Only positive BM25 scores are allowed.
+
+        if score <= 0:
+
+            continue
+
+        results.append({
+            "doc_id": document["doc_id"],
+            "indexed_text": document["indexed_text"],
+            "category": document["category"],
+            "bm25_score": float(score)
+        })
+
+    results.sort(
+        key=lambda row: (
+            -row["bm25_score"],
+            row["doc_id"]
+        )
+    )
+
+    results = results[:top_k]
+
+    for rank, row in enumerate(
+        results,
+        start=1
+    ):
+
+        row["rank"] = rank
+
+    return results
+
+
+# ============================================================
+# RECIPROCAL RANK FUSION
+# ============================================================
+
+def reciprocal_rank_fusion(
+    dense_results: list[dict],
+    sparse_results: list[dict],
+    top_k: int = RETRIEVAL_TOP_K,
+    k: int = RRF_K
+) -> list[dict]:
+
+    if k < 1 or top_k < 1:
+
+        raise ValueError(
+            "k and top_k must be positive."
+        )
+
+    scores: dict[str, float] = defaultdict(float)
+
+    document_lookup: dict[str, dict] = {}
+
+    dense_ranks: dict[str, int] = {}
+
+    sparse_ranks: dict[str, int] = {}
+
+    # Dense ranking contribution
+
+    for rank, row in enumerate(
+        dense_results[:10],
+        start=1
+    ):
+
+        doc_id = row["doc_id"]
+
+        scores[doc_id] += 1.0 / (k + rank)
+
+        document_lookup[doc_id] = row
+
+        dense_ranks[doc_id] = rank
+
+    # Sparse ranking contribution
+
+    for rank, row in enumerate(
+        sparse_results[:10],
+        start=1
+    ):
+
+        doc_id = row["doc_id"]
+
+        scores[doc_id] += 1.0 / (k + rank)
+
+        document_lookup[doc_id] = row
+
+        sparse_ranks[doc_id] = rank
+
+    results = []
+
+    for doc_id, score in scores.items():
+
+        document = document_lookup[doc_id]
+
+        results.append({
+            "doc_id": doc_id,
+            "indexed_text": document["indexed_text"],
+            "category": document["category"],
+            "rrf_score": float(score),
+            "dense_rank": dense_ranks.get(doc_id),
+            "bm25_rank": sparse_ranks.get(doc_id)
+        })
+
+    results.sort(
+        key=lambda row: (
+            -row["rrf_score"],
+            row["doc_id"]
+        )
+    )
+
+    results = results[:top_k]
+
+    for rank, row in enumerate(
+        results,
+        start=1
+    ):
+
+        row["rank"] = rank
+
+    return results
+
+
+# ============================================================
+# HYBRID RETRIEVAL
+# ============================================================
+
+def hybrid_retrieve(
+    question: str,
+    top_k: int = RETRIEVAL_TOP_K
+) -> list[dict]:
+
+    dense_results = dense_retrieve(
+        question,
+        top_k=10
+    )
+
+    sparse_results = bm25_retrieve(
+        question,
+        top_k=10
+    )
+
+    return reciprocal_rank_fusion(
+        dense_results=dense_results,
+        sparse_results=sparse_results,
+        top_k=top_k,
+        k=RRF_K
+    )
+
+
+# ============================================================
+# CROSS-ENCODER MODEL
+# ============================================================
+
+@lru_cache(maxsize=1)
+def load_cross_encoder():
+
+    torch.manual_seed(42)
+
+    torch.set_num_threads(4)
+
+    model = CrossEncoder(
+        CROSS_ENCODER_MODEL,
+        device="cpu"
+    )
+
+    assert model.model is not None, "Cross-Encoder model failed to load."
+    model.model.eval()
+
+    return model
+
+
+# ============================================================
+# CROSS-ENCODER RERANKING
+# ============================================================
+
+def rerank_candidates(
+    question: str,
+    candidates: list[dict],
+    top_k: int = RETRIEVAL_TOP_K
+) -> list[dict]:
+
+    if not question.strip():
+
+        raise ValueError(
+            "Question cannot be empty."
+        )
+
+    if top_k < 1:
+
+        raise ValueError(
+            "top_k must be positive."
+        )
+
+    candidates = candidates[:10]
+
+    if not candidates:
+
+        return []
+
+    model = load_cross_encoder()
+
+    pairs = [
+        (
+            question,
+            row["indexed_text"]
+        )
+        for row in candidates
+    ]
+
+    scores = np.asarray(
+        model.predict(
+            pairs,
+            batch_size=16,
+            show_progress_bar=False,
+            convert_to_numpy=True
+        ),
+        dtype=float
+    ).reshape(-1)
+
+    assert len(scores) == len(candidates)
+
+    assert np.isfinite(scores).all()
+
+    results = []
+
+    for row, score in zip(
+        candidates,
+        scores
+    ):
+
+        result = dict(row)
+
+        result["hybrid_rank"] = row["rank"]
+
+        result["cross_encoder_score"] = float(score)
+
+        results.append(result)
+
+    results.sort(
+        key=lambda row: (
+            -row["cross_encoder_score"],
+            row["doc_id"]
+        )
+    )
+
+    results = results[:top_k]
+
+    for rank, row in enumerate(
+        results,
+        start=1
+    ):
+
+        row["rank"] = rank
+
+    return results
+
+
+# ============================================================
+# COMPLETE RERANKED RETRIEVER
+# ============================================================
+
+def reranked_retrieve(
+    question: str,
+    top_k: int = RETRIEVAL_TOP_K
+) -> list[dict]:
+
+    candidates = hybrid_retrieve(
+        question,
+        top_k=10
+    )
+
+    return rerank_candidates(
+        question,
+        candidates,
+        top_k=top_k
+    )
+
+
+# ============================================================
+# UNIFIED RETRIEVAL INTERFACE
+# ============================================================
+
+def retrieve(
+    question: str,
+    strategy: str = "dense",
+    top_k: int = RETRIEVAL_TOP_K
+) -> list[dict]:
+
+    retrievers = {
+        "dense": dense_retrieve,
+        "bm25": bm25_retrieve,
+        "hybrid": hybrid_retrieve,
+        "reranked": reranked_retrieve
+    }
+
+    if strategy not in retrievers:
+
+        raise ValueError(
+            f"Unknown retrieval strategy: {strategy}"
+        )
+
+    return retrievers[strategy](
+        question,
+        top_k=top_k
+    )
