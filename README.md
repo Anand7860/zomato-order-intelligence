@@ -320,3 +320,4 @@ Few-shot prompting is selected as the preferred ticket classification approach.
 Detailed results are available in `reports/partD_support_assistant.md`.
 
 The evaluation uses synthetic customer support tickets. Exact example-text overlap is prevented, but similar underlying complaint templates may remain. The measured accuracy is not a guarantee of real-world performance.
+
