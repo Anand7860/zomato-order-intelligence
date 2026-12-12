@@ -321,3 +321,69 @@ Detailed results are available in `reports/partD_support_assistant.md`.
 
 The evaluation uses synthetic customer support tickets. Exact example-text overlap is prevented, but similar underlying complaint templates may remain. The measured accuracy is not a guarantee of real-world performance.
 
+### Task 2: Persistent Retrieval Index
+
+The retrieval system uses a persistent ChromaDB collection containing all 18 Zomato help-center policy documents.
+
+Each policy is indexed using the format `<doc_id>: <text>`. The same indexed strings are used consistently across retrieval strategies.
+
+#### Configuration
+
+| Parameter | Value |
+|---|---|
+| Embedding model | sentence-transformers/all-MiniLM-L6-v2 |
+| Embedding dimensions | 384 |
+| Collection name | zomato_help_center |
+| Vector database | ChromaDB |
+| Distance metric | Cosine |
+| Chunk size | 300 characters |
+| Chunk overlap | 0 |
+| Device | CPU |
+| Metadata | Policy category |
+
+#### Index verification results
+
+| Metric | Result |
+|---|---:|
+| Total indexed documents | 18 |
+| Longest original policy | 130 characters |
+| Longest indexed policy | 142 characters |
+| Original policy chunks | 18 |
+| Indexed policy chunks | 18 |
+| Embedding matrix shape | (18, 384) |
+| Minimum vector norm | 1.00000000 |
+| Maximum vector norm | 1.00000012 |
+| Maximum unit-norm deviation | 1.19209e-07 |
+
+All policy documents remain single chunks because they are short, self-contained statements.
+
+#### Retrieval demonstrations
+
+| Query | Top retrieved policy | Cosine similarity |
+|---|---|---:|
+| Refund processing after cancellation | ZPOL-RF-02 | 0.615721 |
+| Changing registered mobile number | ZPOL-AC-02 | 0.664078 |
+
+Metadata-filtered retrieval returned only policies belonging to the requested refund category. ChromaDB similarity scores were independently verified using normalized vector dot products.
+
+#### Reproduction command
+
+```bash
+PYTHONPATH=. python scripts/partD_build_index.py
+```
+
+The persistent database is stored in `chroma_store/` and excluded from Git. It can be rebuilt using the reproduction command.
+
+#### Verification status
+
+- Corpus validation: PASSED
+- Text splitting: PASSED
+- Embedding dimensions: PASSED
+- Unit vector normalization: PASSED
+- Cosine similarity verification: PASSED
+- Metadata filtering: PASSED
+- Independent database persistence: PASSED
+
+Detailed results are available in `reports/partD_support_assistant.md`.
+
+The knowledge base contains 18 synthetic policies. Similarity scores are not calibrated probabilities of answer correctness. Retrieval effectiveness is evaluated separately in Task 3.

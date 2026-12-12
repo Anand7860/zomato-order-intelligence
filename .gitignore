@@ -23,9 +23,10 @@ notebooks/
 # Generated runtime files
 logs/
 *.log
-chroma_store/
 chroma_db/
 .cache/
 
 # IDE settings
+
 .vscode/
+chroma_store/

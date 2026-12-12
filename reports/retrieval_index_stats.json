@@ -1,0 +1,17 @@
+{
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "collection": "zomato_help_center",
+  "distance_metric": "cosine",
+  "document_count": 18,
+  "max_original_length": 130,
+  "max_indexed_length": 142,
+  "chunk_size": 300,
+  "chunk_overlap": 0,
+  "original_chunks": 18,
+  "indexed_chunks": 18,
+  "rows": 18,
+  "dimensions": 384,
+  "minimum_norm": 1.0,
+  "maximum_norm": 1.0000001192092896,
+  "maximum_norm_deviation": 1.1920928955078125e-07
+}

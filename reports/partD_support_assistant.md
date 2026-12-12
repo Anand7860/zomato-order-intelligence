@@ -163,3 +163,168 @@ customer support accuracy.
 - Both 6 x 6 confusion matrices: PASSED
 - Invalid-output accounting: PASSED
 - Total model responses: 200
+
+## Task 2 — Retrieval Index
+
+### Corpus construction
+
+The retrieval corpus contains 18
+policy documents from data/help_center.json.
+
+Every document is indexed using the format
+`<doc_id>: <text>`.
+
+Including policy identifiers allows retrieval
+using both natural language and policy references.
+
+The same indexed strings will be used by all
+retrieval strategies and the similarity-threshold
+guardrail.
+
+### Policy category distribution
+
+| category | documents |
+| --- | --- |
+| AC | 2 |
+| DL | 2 |
+| GC | 1 |
+| PR | 2 |
+| PY | 2 |
+| QL | 2 |
+| RF | 3 |
+| RP | 2 |
+| SF | 2 |
+
+### Document lengths
+
+| Measurement | Actual result |
+| --- | ---: |
+| Total policy documents | 18 |
+| Longest original policy | 130 characters |
+| Longest indexed policy | 142 characters |
+| Chunk size | 300 characters |
+| Chunk overlap | 0 characters |
+| Original policy chunks | 18 |
+| Indexed policy chunks | 18 |
+
+### Chunking verification
+
+| doc_id | original_chunks | indexed_chunks |
+| --- | --- | --- |
+| ZPOL-RF-01 | 1 | 1 |
+| ZPOL-RF-02 | 1 | 1 |
+| ZPOL-RF-03 | 1 | 1 |
+| ZPOL-DL-01 | 1 | 1 |
+| ZPOL-DL-02 | 1 | 1 |
+| ZPOL-PY-01 | 1 | 1 |
+| ZPOL-PY-02 | 1 | 1 |
+| ZPOL-AC-01 | 1 | 1 |
+| ZPOL-AC-02 | 1 | 1 |
+| ZPOL-QL-01 | 1 | 1 |
+| ZPOL-QL-02 | 1 | 1 |
+| ZPOL-PR-01 | 1 | 1 |
+| ZPOL-PR-02 | 1 | 1 |
+| ZPOL-SF-01 | 1 | 1 |
+| ZPOL-SF-02 | 1 | 1 |
+| ZPOL-GC-04 | 1 | 1 |
+| ZPOL-RP-07 | 1 | 1 |
+| ZPOL-RP-09 | 1 | 1 |
+
+All 18 original policy texts and all 18 indexed
+strings remain single chunks with the recursive
+character splitter.
+
+Each policy is a short, self-contained unit.
+Further splitting could separate conditions,
+exceptions or time limits from their policy
+statement and identifier, reducing retrieval
+quality. One document is therefore one chunk.
+
+### Embedding configuration
+
+- Model: sentence-transformers/all-MiniLM-L6-v2
+- Device: CPU
+- Normalized embeddings: enabled
+- Embedding dimensions: 384
+- Embedding matrix: (18, 384)
+- Minimum vector norm: 1.00000000
+- Maximum vector norm: 1.00000012
+- Maximum norm deviation: 0.0000001192
+- Unit-norm tolerance: 1e-6
+
+The same embedding model and normalization
+function are used for policy documents and
+customer questions.
+
+### Persistent vector database
+
+- Database: ChromaDB
+- Storage directory: chroma_store/
+- Collection: zomato_help_center
+- Distance metric: cosine
+- Collection count: 18
+- Metadata: category extracted from the policy ID
+
+ChromaDB returns cosine distance. Cosine
+similarity is calculated as 1 minus distance.
+
+The database is excluded from Git and can be
+rebuilt using:
+
+```bash
+PYTHONPATH=. python scripts/partD_build_index.py
+```
+
+### Metadata-filtered retrieval
+
+Question: How long does it take to receive my refund after a cancelled order?
+
+Metadata filter: category = RF
+
+| doc_id | indexed_text | category | distance | similarity | rank | manual_cosine |
+| --- | --- | --- | --- | --- | --- | --- |
+| ZPOL-RF-02 | ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days. | RF | 0.384279 | 0.615721 | 1 | 0.615721 |
+| ZPOL-RF-01 | ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app. | RF | 0.460028 | 0.539972 | 2 | 0.539971 |
+| ZPOL-RF-03 | ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value. | RF | 0.537405 | 0.462595 | 3 | 0.462595 |
+
+All returned documents belong to the requested
+refund category. The similarity scores were
+independently verified against the dot product
+of normalized query and document embeddings.
+
+### Unfiltered retrieval
+
+Question: What is the policy for changing my registered mobile number?
+
+| doc_id | indexed_text | category | distance | similarity | rank |
+| --- | --- | --- | --- | --- | --- |
+| ZPOL-AC-02 | ZPOL-AC-02: Changing the registered phone number requires an OTP sent to both the old and the new number. | AC | 0.335922 | 0.664078 | 1 |
+| ZPOL-DL-02 | ZPOL-DL-02: If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer. | DL | 0.717080 | 0.282920 | 2 |
+| ZPOL-SF-02 | ZPOL-SF-02: For orders placed after 11 pm, riders may call to confirm the address before pickup for safety reasons. | SF | 0.727857 | 0.272143 | 3 |
+
+### Verification
+
+- Corpus validation: PASSED
+- Unique document identifiers: PASSED
+- Original and indexed document lengths: MEASURED
+- One document per chunk: PASSED
+- Policy text preservation: PASSED
+- Embedding dimension: PASSED
+- Unit vector normalization: PASSED
+- Cosine configuration: PASSED
+- Collection count: PASSED
+- Stored document strings: PASSED
+- Stored category metadata: PASSED
+- Stored embedding consistency: PASSED
+- Metadata-filtered retrieval: PASSED
+- Independent cosine calculation: PASSED
+- Unfiltered retrieval: PASSED
+
+### Limitations
+
+The corpus contains only 18 synthetic policies.
+Retrieval scores indicate semantic similarity,
+not answer correctness or calibrated probability.
+
+Retrieval quality will be measured independently
+using the 16 golden questions in Task 3.

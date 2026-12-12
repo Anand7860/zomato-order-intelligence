@@ -1,0 +1,4 @@
+doc_id,indexed_text,category,distance,similarity,rank
+ZPOL-AC-02,ZPOL-AC-02: Changing the registered phone number requires an OTP sent to both the old and the new number.,AC,0.3359221816062927,0.6640778183937073,1
+ZPOL-DL-02,"ZPOL-DL-02: If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",DL,0.7170802354812622,0.2829197645187378,2
+ZPOL-SF-02,"ZPOL-SF-02: For orders placed after 11 pm, riders may call to confirm the address before pickup for safety reasons.",SF,0.7278565764427185,0.2721434235572815,3
