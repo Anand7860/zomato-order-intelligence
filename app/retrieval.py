@@ -118,7 +118,7 @@ def load_embedding_model():
     model.eval()
 
     dimension = (
-        model.get_sentence_embedding_dimension()
+        model.get_embedding_dimension()
     )
 
     assert dimension == EMBEDDING_DIMENSION

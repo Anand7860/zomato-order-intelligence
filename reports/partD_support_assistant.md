@@ -398,10 +398,10 @@ contribution of zero for missing documents.
 
 | strategy | questions | hits_at_1 | hits_at_3 | hits_at_10 | misses | hit_rate_at_1 | hit_rate_at_3 | hit_rate_at_10 | mrr | mean_seconds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| reranked | 16 | 13 | 14 | 16 | 0 | 0.812500 | 0.875000 | 1.000000 | 0.861979 | 0.069463 |
-| hybrid | 16 | 10 | 14 | 16 | 0 | 0.625000 | 0.875000 | 1.000000 | 0.743924 | 0.031333 |
-| dense | 16 | 12 | 13 | 16 | 0 | 0.750000 | 0.812500 | 1.000000 | 0.810417 | 0.031212 |
-| bm25 | 16 | 8 | 12 | 13 | 3 | 0.500000 | 0.750000 | 0.812500 | 0.622396 | 0.000106 |
+| reranked | 16 | 13 | 14 | 16 | 0 | 0.812500 | 0.875000 | 1.000000 | 0.861979 | 0.068253 |
+| hybrid | 16 | 10 | 14 | 16 | 0 | 0.625000 | 0.875000 | 1.000000 | 0.743924 | 0.030490 |
+| dense | 16 | 12 | 13 | 16 | 0 | 0.750000 | 0.812500 | 1.000000 | 0.810417 | 0.030372 |
+| bm25 | 16 | 8 | 12 | 13 | 3 | 0.500000 | 0.750000 | 0.812500 | 0.622396 | 0.000105 |
 
 ### Best retriever
 
@@ -417,6 +417,92 @@ criterion. Exact ties prefer the simpler
 retriever.
 
 ### Failure analysis
+
+#### Case 1: Unreachable delivery partner — vocabulary mismatch
+
+**Question 5:** The delivery partner is not picking up calls.
+
+**Expected policy:** ZPOL-DL-02
+
+**Policy text:** If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.
+
+| Retriever | Expected document rank |
+|---|---:|
+| Dense | 5 |
+| BM25 | miss |
+| Hybrid | 9 |
+| Reranked | 6 |
+
+The question uses conversational expressions such as "delivery partner" and "not picking up calls", whereas the policy uses "rider" and "cannot be reached".
+
+The only shared exact token between the question and the indexed policy is "the". The absence of distinctive matching keywords explains why BM25 struggles to retrieve the expected document.
+
+Dense retrieval partially recognizes the semantic relationship and retrieves the expected policy at rank 5. Hybrid fusion reduces its position to rank 9, while Cross-Encoder reranking improves it to rank 6.
+
+However, none of the four retrieval strategies places the expected policy in the top three.
+
+**Failure type:** Vocabulary mismatch and insufficient semantic ranking.
+
+**Proposed mitigation:** Introduce a controlled query rewrite or domain-specific alias dictionary:
+
+- delivery partner → rider
+- not picking up calls → cannot be reached
+- delivery person unreachable → rider cannot be reached
+
+Example rewritten query: "What happens when the delivery rider cannot be reached by phone?"
+
+The proposed rewrite is a future improvement and has not been included in the measured baseline results.
+
+#### Case 2: Spoiled food complaint — vocabulary mismatch
+
+**Question 10:** The dal was spoiled, until when can I complain?
+
+**Expected policy:** ZPOL-QL-01
+
+**Policy text:** Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.
+
+| Retriever | Expected document rank |
+|---|---:|
+| Dense | 1 |
+| BM25 | miss |
+| Hybrid | 8 |
+| Reranked | 1 |
+
+The question refers to a specific food item, "dal", and uses the expressions "spoiled" and "complain". The policy instead uses the general terminology "food quality complaints".
+
+The tokenizer does not perform stemming, so "complain" and "complaints" remain different tokens. The question and policy share only the token "the".
+
+BM25 fails because of insufficient exact vocabulary overlap. Dense retrieval successfully captures the semantic relationship and ranks the expected policy first.
+
+Hybrid fusion reduces the expected policy's position to rank 8 because competing documents receive stronger combined ranking contributions.
+
+Cross-Encoder reranking restores the expected policy to rank 1 by reassessing the relevance of the question-policy pair.
+
+**Failure type:** Vocabulary mismatch and morphological variation.
+
+**Successful retrievers:** Dense and Cross-Encoder reranked retrieval.
+
+**Proposed mitigation:** Domain-specific aliases such as "spoiled food" → "food quality complaint" could improve sparse retrieval. Stemming or lemmatization could also be investigated as a separate experiment.
+
+#### Additional observation: Exact policy identifier retrieval
+
+Question 13 asks what ZPOL-GC-04 says.
+
+Dense retrieval ranks the expected policy at position 10, while BM25 ranks it first. Hybrid retrieval improves its position to rank 2, and Cross-Encoder reranking places it first.
+
+This demonstrates the importance of exact identifier matching. Semantic embeddings alone may struggle with arbitrary alphanumeric policy identifiers, whereas BM25 directly benefits from matching their component tokens.
+
+#### Additional observation: Reranking degradation
+
+For Question 1, the expected missing-item refund policy ZPOL-RF-01 is ranked second by dense retrieval and third by hybrid retrieval. Cross-Encoder reranking reduces its position to rank 8.
+
+This demonstrates that reranking does not improve every individual query. Although the reranked strategy achieves the highest aggregate MRR, individual regressions remain possible.
+
+#### Failure-analysis conclusion
+
+Dense retrieval is particularly useful for conversational paraphrases. BM25 provides complementary exact-term and identifier matching capabilities. Hybrid retrieval improves candidate coverage, while Cross-Encoder reranking improves overall ranking quality.
+
+The selected reranked strategy achieves Hit Rate@3 of 0.875 and MRR of 0.861979. However, vocabulary mismatch, individual ranking regressions and the small synthetic evaluation set remain important limitations.
 
 #### Question 5
 
@@ -487,8 +573,36 @@ Timing measurements include possible first-use
 model initialization and are not a controlled
 production latency benchmark.
 
-The preliminary failure analyses require
-manual review of policy meaning and vocabulary.
+#### Actual retrieval evaluation results
+
+| Strategy | Hit@1 | Hit@3 | Hit@10 | MRR | Misses |
+|---|---:|---:|---:|---:|---:|
+| Dense | 0.750000 | 0.812500 | 1.000000 | 0.810417 | 0 |
+| BM25 | 0.500000 | 0.750000 | 0.812500 | 0.622396 | 3 |
+| Hybrid | 0.625000 | 0.875000 | 1.000000 | 0.743924 | 0 |
+| Reranked | 0.812500 | 0.875000 | 1.000000 | 0.861979 | 0 |
+
+#### Selected retrieval strategy
+
+Cross-Encoder reranked retrieval is selected for the RAG assistant.
+
+- Golden questions evaluated: 16
+- Retrieval strategies evaluated: 4
+- Expected-document rank outcomes: 64
+- Correct policies at rank 1: 13/16
+- Correct policies within top 3: 14/16
+- Correct policies within top 10: 16/16
+- Hit Rate@3: 87.50%
+- Mean Reciprocal Rank: 0.861979
+- Relative MRR improvement over hybrid: 15.87%
+
+The reranked strategy ties hybrid retrieval on Hit Rate@3 but achieves a higher MRR.
+
+Failure analysis identifies vocabulary mismatch in conversational delivery and food-quality questions. Exact policy identifier matching demonstrates the complementary benefit of BM25.
+
+All technical assertions and independent metric calculations passed.
+
+The selected strategy is stored in `reports/retrieval_best_strategy.json` for use in Task 4.
 
 ### Reproduction
 
