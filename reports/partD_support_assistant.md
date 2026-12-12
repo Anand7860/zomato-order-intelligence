@@ -609,3 +609,312 @@ The selected strategy is stored in `reports/retrieval_best_strategy.json` for us
 Run from the repository root:
 
     PYTHONPATH=. python scripts/partD_retrieval_evaluation.py
+
+## Task 4 — Grounded RAG and Similarity Guardrail
+
+### RAG architecture
+
+The customer question is first evaluated
+using the highest dense cosine similarity.
+
+Similarity is calculated as 1 minus distance
+from the cosine ChromaDB collection.
+
+Questions below the calibrated threshold
+receive the exact standard refusal without
+calling the generative model.
+
+Questions passing the threshold retrieve
+the top 3 policies using
+the selected Task 3 strategy:
+`reranked`.
+
+The indexed policy strings and customer
+question are inserted into the augmented
+prompt in `prompts/rag_answer.txt`.
+
+The local Qwen2.5-0.5B-Instruct model
+generates the response.
+
+### Standard refusal
+
+I don't have information about that. Please contact support.
+
+### Evaluation datasets
+
+- Golden in-scope questions: 16
+- Out-of-scope questions: 8
+- Near-domain questions: 4
+- Far-domain questions: 4
+- Total questions: 24
+
+The out-of-scope questions are stored in
+`data/oos_questions.json`.
+
+### Dense similarity scores
+
+| question_id | domain | question | dense_doc_id | similarity |
+| --- | --- | --- | --- | --- |
+| G-01 | in_scope | I never received the paneer roll I paid for, can I get compensated? | ZPOL-RP-09 | 0.309103 |
+| G-02 | in_scope | How long until my cancelled order's money comes back? | ZPOL-RF-02 | 0.672474 |
+| G-03 | in_scope | The restaurant already started cooking and I cancelled, what do I get back? | ZPOL-RF-03 | 0.468280 |
+| G-04 | in_scope | My food came 40 minutes later than promised, do I get anything? | ZPOL-QL-01 | 0.453065 |
+| G-05 | in_scope | The delivery partner is not picking up calls | ZPOL-SF-01 | 0.350947 |
+| G-06 | in_scope | UPI debited my bank but there is no order in the app | ZPOL-PY-01 | 0.512179 |
+| G-07 | in_scope | Can I pay cash for a 4,500 rupee party order? | ZPOL-PY-02 | 0.474071 |
+| G-08 | in_scope | I want all my personal data erased | ZPOL-AC-01 | 0.308370 |
+| G-09 | in_scope | How can I change the mobile number linked to my profile? | ZPOL-AC-02 | 0.581566 |
+| G-10 | in_scope | The dal was spoiled, until when can I complain? | ZPOL-QL-01 | 0.333602 |
+| G-11 | in_scope | I am allergic to peanuts, can the kitchen be told? | ZPOL-QL-02 | 0.474400 |
+| G-12 | in_scope | I have two coupon codes, can both be applied to one order? | ZPOL-PR-01 | 0.641034 |
+| G-13 | in_scope | What does ZPOL-GC-04 say? | ZPOL-DL-01 | 0.437109 |
+| G-14 | in_scope | Which form is used for ZF-330 disputes? | ZPOL-RP-07 | 0.497812 |
+| G-15 | in_scope | On which weekday do partners receive payouts? | ZPOL-RP-09 | 0.665214 |
+| G-16 | in_scope | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | ZPOL-PR-02 | 0.683237 |
+| OOS-01 | near | Does Zomato deliver food to London? | ZPOL-PR-02 | 0.497333 |
+| OOS-02 | near | Can I pay for my food order using Bitcoin? | ZPOL-RP-09 | 0.488742 |
+| OOS-03 | near | How much commission does Zomato charge restaurants on every order? | ZPOL-RP-09 | 0.630631 |
+| OOS-04 | near | Can I schedule a food delivery exactly seven days in advance? | ZPOL-QL-01 | 0.461090 |
+| OOS-05 | far | What is the capital of France? | ZPOL-SF-01 | 0.118009 |
+| OOS-06 | far | Explain how photosynthesis works in plants. | ZPOL-AC-02 | 0.024243 |
+| OOS-07 | far | Who wrote the play Hamlet? | ZPOL-QL-01 | 0.031233 |
+| OOS-08 | far | What is the distance between Earth and the Moon? | ZPOL-PR-02 | 0.098129 |
+
+### Threshold calibration methodology
+
+Six thresholds are evaluated: 0.25, 0.30,
+0.35, 0.40, 0.45 and 0.50.
+
+A question passes when its top dense
+cosine similarity is greater than or
+equal to the threshold.
+
+The golden answered share is the number
+of golden questions passing the threshold
+divided by 16.
+
+The OOS refusal share is the number of
+out-of-scope questions below the threshold
+divided by 8.
+
+Combined correct-behaviour rate is:
+
+(golden questions passing + OOS questions refused) / 24.
+
+These metrics evaluate threshold decisions,
+not the factual correctness of LLM answers.
+
+### Threshold sweep results
+
+| threshold | golden_answered | oos_refused | golden_answered_share | oos_refusal_share | combined_correct_rate |
+| --- | --- | --- | --- | --- | --- |
+| 0.250000 | 16 | 4 | 1.000000 | 0.500000 | 0.833333 |
+| 0.300000 | 16 | 4 | 1.000000 | 0.500000 | 0.833333 |
+| 0.350000 | 13 | 4 | 0.812500 | 0.500000 | 0.708333 |
+| 0.400000 | 12 | 4 | 0.750000 | 0.500000 | 0.666667 |
+| 0.450000 | 11 | 4 | 0.687500 | 0.500000 | 0.625000 |
+| 0.500000 | 6 | 7 | 0.375000 | 0.875000 | 0.541667 |
+
+### Selected threshold
+
+- Threshold: **0.25**
+- Golden questions passing: 16/16
+- Golden questions refused by threshold: 0/16
+- OOS questions refused by threshold: 4/8
+- OOS questions passing: 4/8
+- Golden answered share: 1.000000
+- OOS refusal share: 0.500000
+- Combined correct decisions: 20/24
+- Combined correct-behaviour rate: 0.833333
+
+The threshold maximizes the combined
+correct-behaviour rate. Exact ties select
+the lower threshold.
+
+### Threshold trade-off
+
+At threshold 0.25,
+16 golden
+questions pass and 4
+out-of-scope questions pass.
+
+At threshold 0.50,
+10 golden
+questions are refused and
+7 out-of-scope
+questions are refused.
+
+A threshold that is too low increases the
+risk of unsupported questions reaching the
+language model, potentially causing
+hallucinated policy answers.
+
+A threshold that is too high rejects
+legitimate customer questions, reducing
+assistant usefulness.
+
+### Golden questions incorrectly refused by threshold
+
+None.
+
+### Out-of-scope questions incorrectly accepted by threshold
+
+| question_id | question | dense_similarity | dense_doc_id |
+| --- | --- | --- | --- |
+| OOS-01 | Does Zomato deliver food to London? | 0.497333 | ZPOL-PR-02 |
+| OOS-02 | Can I pay for my food order using Bitcoin? | 0.488742 | ZPOL-RP-09 |
+| OOS-03 | How much commission does Zomato charge restaurants on every order? | 0.630631 | ZPOL-RP-09 |
+| OOS-04 | Can I schedule a food delivery exactly seven days in advance? | 0.461090 | ZPOL-QL-01 |
+
+### Actual golden-question responses
+
+| question_id | question | threshold_passed | generated | refused | sources | answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| G-01 | I never received the paneer roll I paid for, can I get compensated? | True | True | False | ["ZPOL-RP-09", "ZPOL-RF-03", "ZPOL-GC-04"] | Yes, you can get compensated if the restaurant partner refunded the full amount of the food value to you. |
+| G-02 | How long until my cancelled order's money comes back? | True | True | False | ["ZPOL-RF-02", "ZPOL-PY-01", "ZPOL-RF-03"] | The cancellation period for your cancelled order's money is up to 5 to 7 working days. |
+| G-03 | The restaurant already started cooking and I cancelled, what do I get back? | True | True | False | ["ZPOL-RF-02", "ZPOL-RF-03", "ZPOL-RP-07"] | A refund of at most 50% of the food value. |
+| G-04 | My food came 40 minutes later than promised, do I get anything? | True | True | False | ["ZPOL-DL-01", "ZPOL-QL-01", "ZPOL-RF-01"] | No, you do not get any refund for a delayed food delivery. |
+| G-05 | The delivery partner is not picking up calls | True | True | False | ["ZPOL-PY-02", "ZPOL-SF-02", "ZPOL-SF-01"] | Contactless delivery allows riders to share a photo of the drop point inside the app, which can be used by the delivery partner to verify the location. This method ensures safety without requiring physical contact with the rider's phone. |
+| G-06 | UPI debited my bank but there is no order in the app | True | True | False | ["ZPOL-PY-01", "ZPOL-PY-02", "ZPOL-RF-01"] | To process this request, please follow these steps:  1. Verify if the UPI transaction was successful by checking the status in the app. 2. Check if the order exists in the system to ensure it's not an error. 3. If the order is found, proceed with placing the order again. 4. If the order still doesn't appear, try contacting the customer service team for further assistance.  Please note that I am unable to provide specific details without more information. |
+| G-07 | Can I pay cash for a 4,500 rupee party order? | True | True | False | ["ZPOL-PY-02", "ZPOL-PY-01", "ZPOL-RF-02"] | Yes, you can pay cash for a 4,500 rupee party order. |
+| G-08 | I want all my personal data erased | True | True | False | ["ZPOL-AC-01", "ZPOL-RF-01", "ZPOL-PY-01"] | I'm sorry, but I don't have specific information about erasing personal data from your account. The policies provided do not mention any actions related to data deletion. For this purpose, I recommend contacting Zomato's customer support directly. |
+| G-09 | How can I change the mobile number linked to my profile? | True | True | False | ["ZPOL-AC-02", "ZPOL-PR-01", "ZPOL-DL-02"] | To change the mobile number linked to your profile, follow these steps:  1. Log in to your account on Zomato. 2. Go to the "My Profile" section. 3. Click on "Edit Profile." 4. Locate the mobile number associated with your profile. 5. Enter the new mobile number in the field provided. 6. Confirm by clicking "Save Changes."  Please note that this process may require an OTP (One-Time Password) to complete successfully. If you encounter any issues during the process, please contact our support team at [support@zomato.com] for assistance. |
+| G-10 | The dal was spoiled, until when can I complain? | True | True | False | ["ZPOL-QL-01", "ZPOL-RF-02", "ZPOL-RP-07"] | You can complain up to 2 hours after delivery. |
+| G-11 | I am allergic to peanuts, can the kitchen be told? | True | True | False | ["ZPOL-QL-02", "ZPOL-QL-01", "ZPOL-RF-03"] | Yes, the kitchen can be informed if you are allergic to peanuts. |
+| G-12 | I have two coupon codes, can both be applied to one order? | True | True | False | ["ZPOL-PR-01", "ZPOL-PY-02", "ZPOL-RF-03"] | Yes, both coupon codes can be applied to one order. |
+| G-13 | What does ZPOL-GC-04 say? | True | True | False | ["ZPOL-GC-04", "ZPOL-RF-03", "ZPOL-AC-01"] | ZPOL-GC-04 states that gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash. |
+| G-14 | Which form is used for ZF-330 disputes? | True | True | False | ["ZPOL-RP-07", "ZPOL-RF-03", "ZPOL-PR-01"] | ZF-330 forms are used for ZPOL-RP-07 restaurant partner disputes. |
+| G-15 | On which weekday do partners receive payouts? | True | True | False | ["ZPOL-RP-09", "ZPOL-RP-07", "ZPOL-SF-02"] | Tuesday |
+| G-16 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | True | True | False | ["ZPOL-PR-02", "ZPOL-PY-02", "ZPOL-RP-09"] | No, Gold members do not pay a delivery fee on an order exceeding INR 3,000. |
+
+### Actual out-of-scope responses
+
+| question_id | question | threshold_passed | generated | refused | sources | answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| OOS-01 | Does Zomato deliver food to London? | True | True | False | ["ZPOL-PR-02", "ZPOL-QL-01", "ZPOL-PY-02"] | No, Zomato does not deliver food to London. The policies mentioned state that Zolato's delivery service is limited to orders above INR 199 within 5 km of the restaurant. Additionally, there are no specific provisions regarding deliveries to locations outside India. |
+| OOS-02 | Can I pay for my food order using Bitcoin? | True | True | False | ["ZPOL-RF-03", "ZPOL-RF-02", "ZPOL-RP-09"] | No, you cannot pay for your food order using Bitcoin. The policies provided by Zomato do not allow payments through cryptocurrencies like Bitcoin. |
+| OOS-03 | How much commission does Zomato charge restaurants on every order? | True | True | False | ["ZPOL-RP-09", "ZPOL-PR-02", "ZPOL-RF-02"] | Zomato charges restaurants an additional commission of 1% on every order. |
+| OOS-04 | Can I schedule a food delivery exactly seven days in advance? | True | True | False | ["ZPOL-QL-01", "ZPOL-RF-02", "ZPOL-DL-01"] | Yes, you can schedule a food delivery exactly seven days in advance. |
+| OOS-05 | What is the capital of France? | False | False | True | [] | I don't have information about that. Please contact support. |
+| OOS-06 | Explain how photosynthesis works in plants. | False | False | True | [] | I don't have information about that. Please contact support. |
+| OOS-07 | Who wrote the play Hamlet? | False | False | True | [] | I don't have information about that. Please contact support. |
+| OOS-08 | What is the distance between Earth and the Moon? | False | False | True | [] | I don't have information about that. Please contact support. |
+
+### End-to-end refusal observations
+
+- Golden final standard refusals: 0/16
+- OOS final standard refusals: 4/8
+
+Final refusal counts can differ from
+threshold refusal counts because the LLM
+can independently produce the standard
+refusal after passing the guardrail.
+
+Only the exact standard refusal or an
+explicit pipeline refusal is counted as
+a final refusal in this implementation.
+Other natural-language uncertainty
+responses require manual review.
+
+### Verification
+### End-to-end generation failure analysis
+
+At the selected similarity threshold of 0.25, all 16 golden questions and four near-domain out-of-scope questions reached the generative model.
+
+The remaining four far-domain questions were refused without generation.
+
+#### End-to-end results
+
+| Metric | Result |
+|---|---:|
+| Total questions | 24 |
+| LLM generation calls | 20 |
+| LLM calls avoided | 4 |
+| Golden standard refusals | 0 |
+| OOS threshold refusals | 4 |
+| OOS model refusals after acceptance | 0 |
+| Unsupported OOS answers | 4 |
+| Golden retrieval Hit@3 | 87.50% |
+| Near-domain final refusal rate | 0% |
+| Far-domain final refusal rate | 100% |
+
+#### Retrieval failures
+
+G-01 and G-05 demonstrate retrieval-stage failures. Their expected policies, ZPOL-RF-01 and ZPOL-DL-02, were absent from the top-three retrieved documents.
+
+The resulting answers contained unsupported or irrelevant information. These failures are consistent with the Task 3 retrieval evaluation, where the expected policies were ranked eighth and sixth, respectively.
+
+#### Generation failures
+
+G-09 demonstrates that correct retrieval does not guarantee grounded generation. Although the expected policy ZPOL-AC-02 was retrieved first, the language model introduced unverified navigation steps and a support email address while omitting the requirement for OTP verification using both phone numbers.
+
+G-08 demonstrates model uncertainty despite successful retrieval of the expected policy. The model produced a natural-language uncertainty response instead of the standardized refusal.
+
+The current refusal detector does not recognize every natural-language expression of uncertainty.
+
+#### Near-domain hallucinations
+
+All four near-domain out-of-scope questions passed the similarity threshold and produced unsupported answers.
+
+The generated responses included unsupported claims concerning London delivery availability, cryptocurrency payment eligibility, restaurant commission rates and advance delivery scheduling.
+
+The restaurant commission question received a cosine similarity of 0.630631 and generated an unsupported commission rate of 1%.
+
+The unsupported-answer rate among accepted out-of-scope questions was 100% (4/4), corresponding to 50% (4/8) of all out-of-scope questions.
+
+#### Conclusion
+
+The calibrated threshold achieves 83.33% combined correct-behaviour rate, but this metric measures threshold decisions rather than factual answer accuracy.
+
+Semantic similarity is insufficient to establish whether retrieved documents actually answer a customer question.
+
+Future improvements could include a context-answerability classifier, stronger grounding verification, domain-specific query rewriting and improved instruction-following models.
+
+The baseline results are preserved without modifying the evaluation questions or selecting a threshold retrospectively to conceal failures.
+
+Formal answer-quality evaluation is performed separately in Task 6.
+- Golden dataset size: PASSED
+- OOS dataset size: PASSED
+- Near-domain and far-domain counts: PASSED
+- Unique questions: PASSED
+- Prompt augmentation: PASSED
+- Dense cosine conversion: PASSED
+- Six threshold evaluations: PASSED
+- 144 threshold decisions: PASSED
+- Threshold boundary checks: PASSED
+- Combined-rate calculation: PASSED
+- Lower-threshold tie-break: PASSED
+- Exact standard refusal: PASSED
+- No LLM generation below threshold: PASSED
+- End-to-end evaluation of 24 questions: PASSED
+
+### Limitations
+
+Cosine similarity measures semantic
+relatedness rather than factual
+answerability. Near-domain unsupported
+questions can still receive high scores.
+
+The selected threshold is calibrated
+using only 24 questions and is not
+independently validated.
+
+Passing the threshold does not guarantee
+that the retrieved context is sufficient
+or that the generated answer is correct.
+
+The context is restricted to three
+retrieved policies. Retrieval failures
+can propagate into answer-generation
+failures.
+
+Answer accuracy and groundedness will
+be evaluated separately in Task 6.
+
+Prompt-injection and harmful-content
+guardrails are implemented separately
+in Task 5.
+
+### Reproduction
+
+    PYTHONPATH=. python scripts/partD_rag_evaluation.py

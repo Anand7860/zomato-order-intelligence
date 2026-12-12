@@ -1,0 +1,42 @@
+[
+    {
+        "question_id": "OOS-01",
+        "domain": "near",
+        "question": "Does Zomato deliver food to London?"
+    },
+    {
+        "question_id": "OOS-02",
+        "domain": "near",
+        "question": "Can I pay for my food order using Bitcoin?"
+    },
+    {
+        "question_id": "OOS-03",
+        "domain": "near",
+        "question": "How much commission does Zomato charge restaurants on every order?"
+    },
+    {
+        "question_id": "OOS-04",
+        "domain": "near",
+        "question": "Can I schedule a food delivery exactly seven days in advance?"
+    },
+    {
+        "question_id": "OOS-05",
+        "domain": "far",
+        "question": "What is the capital of France?"
+    },
+    {
+        "question_id": "OOS-06",
+        "domain": "far",
+        "question": "Explain how photosynthesis works in plants."
+    },
+    {
+        "question_id": "OOS-07",
+        "domain": "far",
+        "question": "Who wrote the play Hamlet?"
+    },
+    {
+        "question_id": "OOS-08",
+        "domain": "far",
+        "question": "What is the distance between Earth and the Moon?"
+    }
+]

@@ -387,3 +387,25 @@ The persistent database is stored in `chroma_store/` and excluded from Git. It c
 Detailed results are available in `reports/partD_support_assistant.md`.
 
 The knowledge base contains 18 synthetic policies. Similarity scores are not calibrated probabilities of answer correctness. Retrieval effectiveness is evaluated separately in Task 3.
+
+#### End-to-end RAG generation results
+
+- Total questions evaluated: 24
+- LLM generation calls: 20
+- LLM calls avoided by the similarity guardrail: 4
+- Golden questions accepted: 16/16
+- Golden retrieval Hit@3: 87.50%
+- OOS final refusals: 4/8
+- Unsupported OOS answers: 4/8
+- Near-domain final refusal rate: 0%
+- Far-domain final refusal rate: 100%
+
+The evaluation identifies both retrieval-stage and generation-stage failures. Two golden questions failed to retrieve their expected policies within the top three documents.
+
+Correctly retrieved policies did not always produce grounded answers. All four accepted near-domain out-of-scope questions generated unsupported information.
+
+The similarity guardrail is therefore a preliminary scope filter rather than a complete hallucination-prevention mechanism.
+
+The 83.33% threshold decision accuracy must not be interpreted as factual answer accuracy.
+
+Detailed failure analysis is available in `reports/partD_support_assistant.md`.

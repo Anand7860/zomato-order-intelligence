@@ -1,0 +1,25 @@
+question_id,scope,domain,expected_doc_id,question,answer,refused,refusal_reason,threshold_passed,dense_similarity,dense_doc_id,threshold,retrieval_strategy,sources,context,generated,retrieval_hit_at_3,elapsed_seconds
+OOS-01,oos,near,,Does Zomato deliver food to London?,"No, Zomato does not deliver food to London. The policies mentioned state that Zolato's delivery service is limited to orders above INR 199 within 5 km of the restaurant. Additionally, there are no specific provisions regarding deliveries to locations outside India.",False,,True,0.4973328113555908,ZPOL-PR-02,0.25,reranked,"[""ZPOL-PR-02"", ""ZPOL-QL-01"", ""ZPOL-PY-02""]","ZPOL-PR-02: Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.
+
+ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.
+
+ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.",True,,3.257147917000111
+OOS-02,oos,near,,Can I pay for my food order using Bitcoin?,"No, you cannot pay for your food order using Bitcoin. The policies provided by Zomato do not allow payments through cryptocurrencies like Bitcoin.",False,,True,0.488742470741272,ZPOL-RP-09,0.25,reranked,"[""ZPOL-RF-03"", ""ZPOL-RF-02"", ""ZPOL-RP-09""]","ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.
+
+ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.
+
+ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week.",True,,2.5978628340089926
+OOS-03,oos,near,,How much commission does Zomato charge restaurants on every order?,Zomato charges restaurants an additional commission of 1% on every order.,False,,True,0.6306313276290894,ZPOL-RP-09,0.25,reranked,"[""ZPOL-RP-09"", ""ZPOL-PR-02"", ""ZPOL-RF-02""]","ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week.
+
+ZPOL-PR-02: Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.
+
+ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",True,,2.314492249992327
+OOS-04,oos,near,,Can I schedule a food delivery exactly seven days in advance?,"Yes, you can schedule a food delivery exactly seven days in advance.",False,,True,0.4610897898674011,ZPOL-QL-01,0.25,reranked,"[""ZPOL-QL-01"", ""ZPOL-RF-02"", ""ZPOL-DL-01""]","ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.
+
+ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.
+
+ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",True,,2.371718875001534
+OOS-05,oos,far,,What is the capital of France?,I don't have information about that. Please contact support.,True,below_similarity_threshold,False,0.11800861358642578,ZPOL-SF-01,0.25,reranked,[],,False,,0.00858358400000725
+OOS-06,oos,far,,Explain how photosynthesis works in plants.,I don't have information about that. Please contact support.,True,below_similarity_threshold,False,0.02424335479736328,ZPOL-AC-02,0.25,reranked,[],,False,,0.009305208004661836
+OOS-07,oos,far,,Who wrote the play Hamlet?,I don't have information about that. Please contact support.,True,below_similarity_threshold,False,0.031233489513397217,ZPOL-QL-01,0.25,reranked,[],,False,,0.00796970899682492
+OOS-08,oos,far,,What is the distance between Earth and the Moon?,I don't have information about that. Please contact support.,True,below_similarity_threshold,False,0.09812915325164795,ZPOL-PR-02,0.25,reranked,[],,False,,0.008793500004685484

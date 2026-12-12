@@ -1,0 +1,97 @@
+question_id,scope,domain,expected_doc_id,question,answer,refused,refusal_reason,threshold_passed,dense_similarity,dense_doc_id,threshold,retrieval_strategy,sources,context,generated,retrieval_hit_at_3,elapsed_seconds
+G-01,golden,in_scope,ZPOL-RF-01,"I never received the paneer roll I paid for, can I get compensated?","Yes, you can get compensated if the restaurant partner refunded the full amount of the food value to you.",False,,True,0.30910301208496094,ZPOL-RP-09,0.25,reranked,"[""ZPOL-RP-09"", ""ZPOL-RF-03"", ""ZPOL-GC-04""]","ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week.
+
+ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.
+
+ZPOL-GC-04: Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",True,False,6.282072792004328
+G-02,golden,in_scope,ZPOL-RF-02,How long until my cancelled order's money comes back?,The cancellation period for your cancelled order's money is up to 5 to 7 working days.,False,,True,0.672473669052124,ZPOL-RF-02,0.25,reranked,"[""ZPOL-RF-02"", ""ZPOL-PY-01"", ""ZPOL-RF-03""]","ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.
+
+ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.
+
+ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",True,True,2.94266037500347
+G-03,golden,in_scope,ZPOL-RF-03,"The restaurant already started cooking and I cancelled, what do I get back?",A refund of at most 50% of the food value.,False,,True,0.46827995777130127,ZPOL-RF-03,0.25,reranked,"[""ZPOL-RF-02"", ""ZPOL-RF-03"", ""ZPOL-RP-07""]","ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.
+
+ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.
+
+ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",True,True,2.695909041009145
+G-04,golden,in_scope,ZPOL-DL-01,"My food came 40 minutes later than promised, do I get anything?","No, you do not get any refund for a delayed food delivery.",False,,True,0.45306479930877686,ZPOL-QL-01,0.25,reranked,"[""ZPOL-DL-01"", ""ZPOL-QL-01"", ""ZPOL-RF-01""]","ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.
+
+ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.
+
+ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.",True,True,2.5262674580008024
+G-05,golden,in_scope,ZPOL-DL-02,The delivery partner is not picking up calls,"Contactless delivery allows riders to share a photo of the drop point inside the app, which can be used by the delivery partner to verify the location. This method ensures safety without requiring physical contact with the rider's phone.",False,,True,0.35094690322875977,ZPOL-SF-01,0.25,reranked,"[""ZPOL-PY-02"", ""ZPOL-SF-02"", ""ZPOL-SF-01""]","ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.
+
+ZPOL-SF-02: For orders placed after 11 pm, riders may call to confirm the address before pickup for safety reasons.
+
+ZPOL-SF-01: Contactless delivery leaves the bag at the door and the rider shares a photo of the drop point inside the app.",True,False,2.9203317499923287
+G-06,golden,in_scope,ZPOL-PY-01,UPI debited my bank but there is no order in the app,"To process this request, please follow these steps:
+
+1. Verify if the UPI transaction was successful by checking the status in the app.
+2. Check if the order exists in the system to ensure it's not an error.
+3. If the order is found, proceed with placing the order again.
+4. If the order still doesn't appear, try contacting the customer service team for further assistance.
+
+Please note that I am unable to provide specific details without more information.",False,,True,0.512179434299469,ZPOL-PY-01,0.25,reranked,"[""ZPOL-PY-01"", ""ZPOL-PY-02"", ""ZPOL-RF-01""]","ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.
+
+ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.
+
+ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.",True,True,4.406274374996428
+G-07,golden,in_scope,ZPOL-PY-02,"Can I pay cash for a 4,500 rupee party order?","Yes, you can pay cash for a 4,500 rupee party order.",False,,True,0.47407066822052,ZPOL-PY-02,0.25,reranked,"[""ZPOL-PY-02"", ""ZPOL-PY-01"", ""ZPOL-RF-02""]","ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.
+
+ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.
+
+ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",True,True,2.4118874999985565
+G-08,golden,in_scope,ZPOL-AC-01,I want all my personal data erased,"I'm sorry, but I don't have specific information about erasing personal data from your account. The policies provided do not mention any actions related to data deletion. For this purpose, I recommend contacting Zomato's customer support directly.",False,,True,0.3083704710006714,ZPOL-AC-01,0.25,reranked,"[""ZPOL-AC-01"", ""ZPOL-RF-01"", ""ZPOL-PY-01""]","ZPOL-AC-01: An account deletion request is completed within 30 days; only invoices required by law are retained.
+
+ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.
+
+ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",True,True,3.0583420829934767
+G-09,golden,in_scope,ZPOL-AC-02,How can I change the mobile number linked to my profile?,"To change the mobile number linked to your profile, follow these steps:
+
+1. Log in to your account on Zomato.
+2. Go to the ""My Profile"" section.
+3. Click on ""Edit Profile.""
+4. Locate the mobile number associated with your profile.
+5. Enter the new mobile number in the field provided.
+6. Confirm by clicking ""Save Changes.""
+
+Please note that this process may require an OTP (One-Time Password) to complete successfully. If you encounter any issues during the process, please contact our support team at [support@zomato.com] for assistance.",False,,True,0.5815662145614624,ZPOL-AC-02,0.25,reranked,"[""ZPOL-AC-02"", ""ZPOL-PR-01"", ""ZPOL-DL-02""]","ZPOL-AC-02: Changing the registered phone number requires an OTP sent to both the old and the new number.
+
+ZPOL-PR-01: Only one promo code can be applied to an order; stacking codes is not allowed.
+
+ZPOL-DL-02: If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",True,True,4.9184017079969635
+G-10,golden,in_scope,ZPOL-QL-01,"The dal was spoiled, until when can I complain?",You can complain up to 2 hours after delivery.,False,,True,0.3336019515991211,ZPOL-QL-01,0.25,reranked,"[""ZPOL-QL-01"", ""ZPOL-RF-02"", ""ZPOL-RP-07""]","ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.
+
+ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.
+
+ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",True,True,2.23487012500118
+G-11,golden,in_scope,ZPOL-QL-02,"I am allergic to peanuts, can the kitchen be told?","Yes, the kitchen can be informed if you are allergic to peanuts.",False,,True,0.4744004011154175,ZPOL-QL-02,0.25,reranked,"[""ZPOL-QL-02"", ""ZPOL-QL-01"", ""ZPOL-RF-03""]","ZPOL-QL-02: Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.
+
+ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.
+
+ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",True,True,2.231365542000276
+G-12,golden,in_scope,ZPOL-PR-01,"I have two coupon codes, can both be applied to one order?","Yes, both coupon codes can be applied to one order.",False,,True,0.6410342454910278,ZPOL-PR-01,0.25,reranked,"[""ZPOL-PR-01"", ""ZPOL-PY-02"", ""ZPOL-RF-03""]","ZPOL-PR-01: Only one promo code can be applied to an order; stacking codes is not allowed.
+
+ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.
+
+ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",True,True,2.1958441250026226
+G-13,golden,in_scope,ZPOL-GC-04,What does ZPOL-GC-04 say?,ZPOL-GC-04 states that gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.,False,,True,0.43710947036743164,ZPOL-DL-01,0.25,reranked,"[""ZPOL-GC-04"", ""ZPOL-RF-03"", ""ZPOL-AC-01""]","ZPOL-GC-04: Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.
+
+ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.
+
+ZPOL-AC-01: An account deletion request is completed within 30 days; only invoices required by law are retained.",True,True,2.611483833999955
+G-14,golden,in_scope,ZPOL-RP-07,Which form is used for ZF-330 disputes?,ZF-330 forms are used for ZPOL-RP-07 restaurant partner disputes.,False,,True,0.49781155586242676,ZPOL-RP-07,0.25,reranked,"[""ZPOL-RP-07"", ""ZPOL-RF-03"", ""ZPOL-PR-01""]","ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.
+
+ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.
+
+ZPOL-PR-01: Only one promo code can be applied to an order; stacking codes is not allowed.",True,True,2.4204577500058804
+G-15,golden,in_scope,ZPOL-RP-09,On which weekday do partners receive payouts?,Tuesday,False,,True,0.6652140021324158,ZPOL-RP-09,0.25,reranked,"[""ZPOL-RP-09"", ""ZPOL-RP-07"", ""ZPOL-SF-02""]","ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week.
+
+ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.
+
+ZPOL-SF-02: For orders placed after 11 pm, riders may call to confirm the address before pickup for safety reasons.",True,True,1.8527333329984685
+G-16,golden,in_scope,ZPOL-PR-02,Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?,"No, Gold members do not pay a delivery fee on an order exceeding INR 3,000.",False,,True,0.6832365989685059,ZPOL-PR-02,0.25,reranked,"[""ZPOL-PR-02"", ""ZPOL-PY-02"", ""ZPOL-RP-09""]","ZPOL-PR-02: Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.
+
+ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.
+
+ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week.",True,True,2.5153589580004336

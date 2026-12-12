@@ -1,0 +1,18 @@
+{
+  "threshold": 0.25,
+  "golden_questions": 16,
+  "oos_questions": 8,
+  "golden_answered": 16,
+  "golden_refused": 0,
+  "oos_answered": 4,
+  "oos_refused": 4,
+  "golden_answered_share": 1.0,
+  "oos_refusal_share": 0.5,
+  "combined_correct_rate": 0.8333333333333334,
+  "combined_correct": 20,
+  "selection_rule": "Highest combined correct-behaviour rate; lower threshold on ties",
+  "similarity_metric": "1 minus dense cosine distance",
+  "retrieval_strategy": "reranked",
+  "context_top_k": 3,
+  "refusal_message": "I don't have information about that. Please contact support."
+}
