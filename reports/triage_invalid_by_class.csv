@@ -1,0 +1,13 @@
+category,invalid_count,prompt
+delivery_delay,2,zero_shot
+refund,0,zero_shot
+wrong_item,0,zero_shot
+payment_failure,5,zero_shot
+food_quality,1,zero_shot
+account,2,zero_shot
+delivery_delay,0,few_shot
+refund,0,few_shot
+wrong_item,0,few_shot
+payment_failure,0,few_shot
+food_quality,0,few_shot
+account,0,few_shot

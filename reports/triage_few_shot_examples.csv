@@ -1,0 +1,7 @@
+ticket_id,text,category
+21,food arrived after an hour this is the third time,delivery_delay
+19,how do I get a refund for cancelled order very disappointed,refund
+176,half of the items are missing order placed yesterday,wrong_item
+112,payment failed twice on UPI,payment_failure
+174,the food was cold and stale very disappointed,food_quality
+8,want to delete my account please help,account

@@ -267,3 +267,56 @@ The training script reproduces the neural network checkpoint, training history, 
 - `reports/neural_training_history.csv`
 - `reports/neural_threshold_sweep.csv`
 - `reports/neural_model_comparison.csv`
+
+
+## Part D — AI Support Assistant
+
+### Task 1: Prompt-Engineered Ticket Classification
+
+The support assistant uses the locally hosted Qwen/Qwen2.5-0.5B-Instruct language model with deterministic greedy decoding on CPU.
+
+The zero-shot and few-shot prompts were evaluated on the same 100 support tickets sampled with random seed 42. The six few-shot examples were selected from ticket texts absent from the evaluation sample.
+
+#### Reproduction commands
+
+```bash
+PYTHONPATH=. python scripts/partD_environment_check.py
+PYTHONPATH=. python scripts/partD_ticket_triage.py
+```
+
+The first execution downloads the required public models. Subsequent executions reuse the local Hugging Face model cache.
+
+#### Classification results
+
+| Metric | Zero-shot | Few-shot |
+|---|---:|---:|
+| Accuracy | 20% | 96% |
+| Invalid-output rate | 10% | 0% |
+| Correct predictions | 20 | 96 |
+| Evaluation tickets | 100 | 100 |
+| Evaluation time (seconds) | 305.43 | 456.95 |
+
+Few-shot prompting improved accuracy by 76 percentage points and eliminated invalid JSON responses in this evaluation.
+
+Few-shot prompting is selected as the preferred ticket classification approach.
+
+#### Local AI models
+
+- Language model: Qwen/Qwen2.5-0.5B-Instruct
+- Embedding model: sentence-transformers/all-MiniLM-L6-v2
+- Reranking model: cross-encoder/ms-marco-MiniLM-L6-v2
+- Inference device: CPU
+- Random seed: 42
+
+#### Verification results
+
+- Environment verification: PASSED
+- JSON parser verification: PASSED
+- Example-text disjointness: PASSED
+- Evaluation sample consistency: PASSED
+- Metric assertions: PASSED
+- Report generation: PASSED
+
+Detailed results are available in `reports/partD_support_assistant.md`.
+
+The evaluation uses synthetic customer support tickets. Exact example-text overlap is prevented, but similar underlying complaint templates may remain. The measured accuracy is not a guarantee of real-world performance.

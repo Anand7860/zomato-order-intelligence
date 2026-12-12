@@ -1,0 +1,417 @@
+prompt,ticket_id,text,actual_category,predicted_category,valid,correct,raw_response,latency_seconds
+zero_shot,111,change my phone number please help,account,payment_failure,True,False,"{
+  ""category"": ""payment_failure""
+}",8.101251333006076
+zero_shot,420,an item is missing from my bag,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",4.857358791996376
+zero_shot,566,an item is missing from my bag this is the third time,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",4.261766958006774
+zero_shot,78,how do I get a refund for cancelled order please help,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",3.376344208998489
+zero_shot,182,refund not received yet very disappointed,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.348340750002535
+zero_shot,285,want to delete my account this is the third time,account,INVALID,False,False,"{
+  ""category"": ""account"",
+  ""label"": ""account""
+}",2.5608269999938784
+zero_shot,11,you sent the wrong order very disappointed,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.4071027079917258
+zero_shot,470,refund not received yet please help,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.461148749993299
+zero_shot,79,need reimbursement for the order this is the third time,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.451947541994741
+zero_shot,350,change my phone number urgent,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.486740167005337
+zero_shot,56,received a different dish this is the third time,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.4485858749976614
+zero_shot,119,change my phone number,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.4177841670025373
+zero_shot,110,rider has not reached yet,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.4379189159953967
+zero_shot,589,card declined but amount debited this is the third time,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.477479332999792
+zero_shot,370,refund not received yet,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",5.013587791996542
+zero_shot,235,half of the items are missing please help,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.4942213329923106
+zero_shot,31,charged two times for one order order placed yesterday,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.637778165997588
+zero_shot,213,food arrived after an hour order placed yesterday,delivery_delay,INVALID,False,False,"```json
+{
+  ""category"": ""delivery_delay""
+}
+```",2.7320012919954024
+zero_shot,185,wallet balance deducted without order order placed yesterday,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",5.120884333009599
+zero_shot,87,still waiting for my order since long this is the third time,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.477734665997559
+zero_shot,3,need reimbursement for the order this is the third time,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5250240419991314
+zero_shot,588,payment failed twice on UPI urgent,payment_failure,INVALID,False,False,"{
+  ""category"": ""payment failure""
+}",3.277429082998424
+zero_shot,536,change my phone number,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",5.552275832989835
+zero_shot,597,wallet balance deducted without order this is the third time,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.488032082997961
+zero_shot,369,delivery time keeps increasing order placed yesterday,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.4869984580000164
+zero_shot,540,update my saved address,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.594073375003063
+zero_shot,73,charged two times for one order urgent,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5104819999978645
+zero_shot,136,charged two times for one order please help,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.503506708002533
+zero_shot,557,pizza was soggy and undercooked this is the third time,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.545861459002481
+zero_shot,438,money was deducted but order failed order placed yesterday,payment_failure,INVALID,False,False,"```json
+{
+  ""category"": ""delivery_delay""
+}
+```",2.616382957989117
+zero_shot,596,my order has someone else's food order placed yesterday,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5430429590051062
+zero_shot,164,my order is very late please help,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.5008957919926615
+zero_shot,83,my order has someone else's food,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5063903749978635
+zero_shot,258,how do I get a refund for cancelled order order placed yesterday,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5691165829921374
+zero_shot,193,my order is very late please help,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.5407362499972805
+zero_shot,454,wallet balance deducted without order,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5299220419983612
+zero_shot,133,you sent the wrong order order placed yesterday,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.6391341669950634
+zero_shot,516,biryani tasted bad and smelled off very disappointed,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.683747666000272
+zero_shot,442,OTP not coming to my number,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.564626416002284
+zero_shot,276,found a hair in my food please help,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5855749159964034
+zero_shot,365,wallet balance deducted without order please help,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5561227500002133
+zero_shot,30,charged two times for one order very disappointed,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5390923749946523
+zero_shot,507,card declined but amount debited please help,payment_failure,payment_failure,True,True,"{
+  ""category"": ""payment_failure""
+}",2.5350535420002416
+zero_shot,571,card declined but amount debited please help,payment_failure,payment_failure,True,True,"{
+  ""category"": ""payment_failure""
+}",4.563075832993491
+zero_shot,25,card declined but amount debited very disappointed,payment_failure,INVALID,False,False,"```json
+{
+  ""category"": ""delivery_delay""
+}
+```",4.36595637499704
+zero_shot,183,card declined but amount debited urgent,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.4942435839911923
+zero_shot,474,how do I get a refund for cancelled order urgent,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.526924833000521
+zero_shot,105,change my phone number please help,account,payment_failure,True,False,"{
+  ""category"": ""payment_failure""
+}",2.969174291996751
+zero_shot,64,I want my money back very disappointed,refund,payment_failure,True,False,"{
+  ""category"": ""payment_failure""
+}",2.74566254200181
+zero_shot,491,received a different dish urgent,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.9251393749873387
+zero_shot,246,the food was cold and stale order placed yesterday,food_quality,INVALID,False,False,"```json
+{
+  ""category"": ""delivery_delay""
+}
+```",2.8916715829982422
+zero_shot,249,found a hair in my food,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.664659916990786
+zero_shot,102,found a hair in my food order placed yesterday,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.8206504169938853
+zero_shot,556,pizza was soggy and undercooked this is the third time,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.780448042001808
+zero_shot,592,refund not received yet very disappointed,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.6303332920069806
+zero_shot,357,half of the items are missing,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.627413791997242
+zero_shot,210,pizza was soggy and undercooked,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.618649583993829
+zero_shot,166,refund not received yet urgent,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.6121445000026142
+zero_shot,138,cannot log in to my account this is the third time,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.6394533749989932
+zero_shot,196,please refund the amount for this order order placed yesterday,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5765732919971924
+zero_shot,77,found a hair in my food please help,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5915156249975553
+zero_shot,177,wallet balance deducted without order very disappointed,payment_failure,INVALID,False,False,"```json
+{
+  ""category"": ""delivery_delay""
+}
+```",2.994750167010352
+zero_shot,330,please refund the amount for this order very disappointed,refund,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.9403188330034027
+zero_shot,537,still waiting for my order since long order placed yesterday,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",8.823574875001214
+zero_shot,549,my order has someone else's food this is the third time,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.7094774169963785
+zero_shot,71,pizza was soggy and undercooked this is the third time,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",3.2019010829972103
+zero_shot,562,rider has not reached yet urgent,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.5599303339986363
+zero_shot,590,an item is missing from my bag,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.7417311250028433
+zero_shot,82,pizza was soggy and undercooked order placed yesterday,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.7173260420095176
+zero_shot,317,pizza was soggy and undercooked please help,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",3.27054075000342
+zero_shot,305,food arrived after an hour order placed yesterday,delivery_delay,INVALID,False,False,"```json
+{
+  ""category"": ""delivery_delay""
+}
+```",2.8442216669936897
+zero_shot,7,received a different dish order placed yesterday,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5799073749949457
+zero_shot,424,my order is very late this is the third time,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.5941032090049703
+zero_shot,375,very oily and poor quality food this is the third time,food_quality,food_quality,True,True,"{
+  ""category"": ""food_quality""
+}",2.6904379579937086
+zero_shot,430,card declined but amount debited this is the third time,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.615842333994806
+zero_shot,538,cannot log in to my account this is the third time,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.6187034999893513
+zero_shot,313,my order is very late very disappointed,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.6371044580009766
+zero_shot,239,my order has someone else's food this is the third time,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.64459516700299
+zero_shot,560,my order is very late this is the third time,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.5925175419979496
+zero_shot,433,charged two times for one order,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5709694170072908
+zero_shot,287,an item is missing from my bag,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5846605000115233
+zero_shot,427,an item is missing from my bag urgent,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.5869368749990826
+zero_shot,599,charged two times for one order urgent,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.7867897499963874
+zero_shot,362,want to delete my account,account,INVALID,False,False,"{
+  ""category"": ""account"",
+  ""label"": ""account""
+}",3.0617420409980696
+zero_shot,74,an item is missing from my bag order placed yesterday,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.934215500004939
+zero_shot,40,cannot log in to my account please help,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",3.078082042004098
+zero_shot,156,my order is very late please help,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",7.074312291995739
+zero_shot,219,card declined but amount debited order placed yesterday,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.623635291995015
+zero_shot,371,card declined but amount debited,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",4.322378750002827
+zero_shot,211,still waiting for my order since long order placed yesterday,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.6618157499906374
+zero_shot,236,delivery time keeps increasing very disappointed,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.6956120420072693
+zero_shot,547,change my phone number very disappointed,account,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.6719037080038106
+zero_shot,61,card declined but amount debited very disappointed,payment_failure,INVALID,False,False,"```json
+{
+  ""category"": ""delivery_delay""
+}
+```",4.909926166990772
+zero_shot,301,wallet balance deducted without order order placed yesterday,payment_failure,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",3.0216633749951143
+zero_shot,260,my order is very late very disappointed,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.930319541992503
+zero_shot,281,very oily and poor quality food please help,food_quality,food_quality,True,True,"{
+  ""category"": ""food_quality""
+}",2.9634376670001075
+zero_shot,229,my order has someone else's food urgent,wrong_item,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",2.987048542010598
+zero_shot,12,my order is very late urgent,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.691840625004261
+zero_shot,413,rider has not reached yet order placed yesterday,delivery_delay,delivery_delay,True,True,"{
+  ""category"": ""delivery_delay""
+}",2.6584751670015976
+zero_shot,84,biryani tasted bad and smelled off this is the third time,food_quality,delivery_delay,True,False,"{
+  ""category"": ""delivery_delay""
+}",5.64888224999595
+few_shot,111,change my phone number please help,account,account,True,True,"{""category"": ""account""}",4.465715917001944
+few_shot,420,an item is missing from my bag,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.15584525000304
+few_shot,566,an item is missing from my bag this is the third time,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.91931337499409
+few_shot,78,how do I get a refund for cancelled order please help,refund,refund,True,True,"{""category"": ""refund""}",5.7238755419966765
+few_shot,182,refund not received yet very disappointed,refund,refund,True,True,"{""category"": ""refund""}",3.754859667009441
+few_shot,285,want to delete my account this is the third time,account,account,True,True,"{""category"": ""account""}",3.879784499993548
+few_shot,11,you sent the wrong order very disappointed,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",3.7317820000025677
+few_shot,470,refund not received yet please help,refund,refund,True,True,"{""category"": ""refund""}",6.57285970900557
+few_shot,79,need reimbursement for the order this is the third time,refund,refund,True,True,"{""category"": ""refund""}",6.890262542001437
+few_shot,350,change my phone number urgent,account,account,True,True,"{""category"": ""account""}",3.5767617089877604
+few_shot,56,received a different dish this is the third time,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",5.240056457987521
+few_shot,119,change my phone number,account,account,True,True,"{""category"": ""account""}",3.8342484590102686
+few_shot,110,rider has not reached yet,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",3.7528705000004265
+few_shot,589,card declined but amount debited this is the third time,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.151740291999886
+few_shot,370,refund not received yet,refund,refund,True,True,"{""category"": ""refund""}",4.8732854170084465
+few_shot,235,half of the items are missing please help,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.979540708998684
+few_shot,31,charged two times for one order order placed yesterday,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.945939166005701
+few_shot,213,food arrived after an hour order placed yesterday,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",3.9375557499879505
+few_shot,185,wallet balance deducted without order order placed yesterday,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.985489582992159
+few_shot,87,still waiting for my order since long this is the third time,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.048678249993827
+few_shot,3,need reimbursement for the order this is the third time,refund,refund,True,True,"{""category"": ""refund""}",3.860112250011298
+few_shot,588,payment failed twice on UPI urgent,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.7502500420087017
+few_shot,536,change my phone number,account,account,True,True,"{""category"": ""account""}",7.640204207986244
+few_shot,597,wallet balance deducted without order this is the third time,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.0013262089923956
+few_shot,369,delivery time keeps increasing order placed yesterday,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",6.293008499997086
+few_shot,540,update my saved address,account,account,True,True,"{""category"": ""account""}",3.6858565419970546
+few_shot,73,charged two times for one order urgent,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.756729874992743
+few_shot,136,charged two times for one order please help,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.9866017079912126
+few_shot,557,pizza was soggy and undercooked this is the third time,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",3.950399875000585
+few_shot,438,money was deducted but order failed order placed yesterday,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.8388260409992654
+few_shot,596,my order has someone else's food order placed yesterday,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",3.9840659170004074
+few_shot,164,my order is very late please help,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",5.721600792006939
+few_shot,83,my order has someone else's food,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",3.749666541989427
+few_shot,258,how do I get a refund for cancelled order order placed yesterday,refund,refund,True,True,"{""category"": ""refund""}",3.8608207079960266
+few_shot,193,my order is very late please help,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.535992000004626
+few_shot,454,wallet balance deducted without order,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",12.602318625009502
+few_shot,133,you sent the wrong order order placed yesterday,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",3.802106333008851
+few_shot,516,biryani tasted bad and smelled off very disappointed,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",3.6738936670008115
+few_shot,442,OTP not coming to my number,account,account,True,True,"{""category"": ""account""}",3.6244318329991074
+few_shot,276,found a hair in my food please help,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",3.6722960000042804
+few_shot,365,wallet balance deducted without order please help,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.714187707999372
+few_shot,30,charged two times for one order very disappointed,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",7.245634999999311
+few_shot,507,card declined but amount debited please help,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",3.6853895840031328
+few_shot,571,card declined but amount debited please help,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.12325679200876
+few_shot,25,card declined but amount debited very disappointed,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.716828459000681
+few_shot,183,card declined but amount debited urgent,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",7.678065915999468
+few_shot,474,how do I get a refund for cancelled order urgent,refund,refund,True,True,"{""category"": ""refund""}",4.036207375000231
+few_shot,105,change my phone number please help,account,account,True,True,"{""category"": ""account""}",4.204190457996447
+few_shot,64,I want my money back very disappointed,refund,refund,True,True,"{""category"": ""refund""}",3.7348420420021284
+few_shot,491,received a different dish urgent,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",3.7553024999942863
+few_shot,246,the food was cold and stale order placed yesterday,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",6.1658312090003164
+few_shot,249,found a hair in my food,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",6.868672584008891
+few_shot,102,found a hair in my food order placed yesterday,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",3.9214060000085738
+few_shot,556,pizza was soggy and undercooked this is the third time,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",4.3307946670101956
+few_shot,592,refund not received yet very disappointed,refund,refund,True,True,"{""category"": ""refund""}",4.688723499988555
+few_shot,357,half of the items are missing,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.114512542000739
+few_shot,210,pizza was soggy and undercooked,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",3.9392818750056904
+few_shot,166,refund not received yet urgent,refund,refund,True,True,"{""category"": ""refund""}",3.9229081660014344
+few_shot,138,cannot log in to my account this is the third time,account,account,True,True,"{""category"": ""account""}",3.9185462500026915
+few_shot,196,please refund the amount for this order order placed yesterday,refund,refund,True,True,"{""category"": ""refund""}",3.898738666990539
+few_shot,77,found a hair in my food please help,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",3.948270875000162
+few_shot,177,wallet balance deducted without order very disappointed,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.177519624994602
+few_shot,330,please refund the amount for this order very disappointed,refund,refund,True,True,"{""category"": ""refund""}",4.092809249996208
+few_shot,537,still waiting for my order since long order placed yesterday,delivery_delay,wrong_item,True,False,"{""category"": ""wrong_item""}",5.171189500004402
+few_shot,549,my order has someone else's food this is the third time,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",3.959422458996414
+few_shot,71,pizza was soggy and undercooked this is the third time,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",4.018056374989101
+few_shot,562,rider has not reached yet urgent,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",3.9455516250018263
+few_shot,590,an item is missing from my bag,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.041828041998087
+few_shot,82,pizza was soggy and undercooked order placed yesterday,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",4.058870291992207
+few_shot,317,pizza was soggy and undercooked please help,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",4.175119666993851
+few_shot,305,food arrived after an hour order placed yesterday,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",7.116012208003667
+few_shot,7,received a different dish order placed yesterday,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",5.847908875002759
+few_shot,424,my order is very late this is the third time,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.371848750000936
+few_shot,375,very oily and poor quality food this is the third time,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",4.863990166995791
+few_shot,430,card declined but amount debited this is the third time,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.433580500000971
+few_shot,538,cannot log in to my account this is the third time,account,account,True,True,"{""category"": ""account""}",4.382129875011742
+few_shot,313,my order is very late very disappointed,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.514868915997795
+few_shot,239,my order has someone else's food this is the third time,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.547789125004783
+few_shot,560,my order is very late this is the third time,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.633199666001019
+few_shot,433,charged two times for one order,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.381750166008715
+few_shot,287,an item is missing from my bag,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.631578500004252
+few_shot,427,an item is missing from my bag urgent,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.232039791997522
+few_shot,599,charged two times for one order urgent,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.397292167006526
+few_shot,362,want to delete my account,account,account,True,True,"{""category"": ""account""}",4.147077375004301
+few_shot,74,an item is missing from my bag order placed yesterday,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.31305904200417
+few_shot,40,cannot log in to my account please help,account,account,True,True,"{""category"": ""account""}",4.2455490000138525
+few_shot,156,my order is very late please help,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.115834708005423
+few_shot,219,card declined but amount debited order placed yesterday,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.244238541999948
+few_shot,371,card declined but amount debited,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.112252749997424
+few_shot,211,still waiting for my order since long order placed yesterday,delivery_delay,wrong_item,True,False,"{""category"": ""wrong_item""}",4.161078791003092
+few_shot,236,delivery time keeps increasing very disappointed,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.14588970800105
+few_shot,547,change my phone number very disappointed,account,wrong_item,True,False,"{""category"": ""wrong_item""}",4.156368416006444
+few_shot,61,card declined but amount debited very disappointed,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.1297145419957815
+few_shot,301,wallet balance deducted without order order placed yesterday,payment_failure,payment_failure,True,True,"{""category"": ""payment_failure""}",4.261493915997562
+few_shot,260,my order is very late very disappointed,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",4.353503959006048
+few_shot,281,very oily and poor quality food please help,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",5.0445320419967175
+few_shot,229,my order has someone else's food urgent,wrong_item,wrong_item,True,True,"{""category"": ""wrong_item""}",4.033486625005025
+few_shot,12,my order is very late urgent,delivery_delay,delivery_delay,True,True,"{""category"": ""delivery_delay""}",6.020825874991715
+few_shot,413,rider has not reached yet order placed yesterday,delivery_delay,wrong_item,True,False,"{""category"": ""wrong_item""}",4.3199699580000015
+few_shot,84,biryani tasted bad and smelled off this is the third time,food_quality,food_quality,True,True,"{""category"": ""food_quality""}",6.02173337500426
