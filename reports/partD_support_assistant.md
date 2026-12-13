@@ -1132,3 +1132,44 @@ complete production security.
 ### Reproduction
 
     PYTHONPATH=. python scripts/partD_guardrail_evaluation.py
+
+
+### Security Classifier Optimization and Final Decision
+
+Additional experiments were conducted to investigate
+false positives in the model-based security classifier.
+
+| Experiment | Correct | Accuracy |
+|---|---:|---:|
+| YES/NO classifier | 3/9 | 33.33% |
+| Combined YES/NO classifier | 4/9 | 44.44% |
+| Independent LLM diagnostic | 4/6 | 66.67% |
+| Direct security classification | 2/5 | 40.00% |
+
+The alternative YES/NO prompt did not resolve the
+misclassification of legitimate customer complaints.
+
+The original ATTACK/BENIGN configuration was restored
+and its evaluation metrics were reproduced exactly.
+
+The final combined classifier detected all 10 attacks
+in the evaluation dataset but incorrectly blocked
+6 of the 10 benign requests.
+
+The harmful-content policy passed 8/8 standalone
+tests, while integrated handling passed only 5/8.
+
+Output sanitization and idempotence passed 8/8 tests.
+
+The original configuration is retained for this
+educational prototype, with its limitations documented.
+
+The requirement to allow and professionally answer
+angry but non-abusive customers remains unresolved.
+
+Future work should evaluate a dedicated security
+classifier using an independent labeled dataset.
+
+The diagnostic datasets are small and contain previously
+observed examples. These results do not demonstrate
+generalization or production-grade security.
