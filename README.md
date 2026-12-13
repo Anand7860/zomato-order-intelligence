@@ -409,3 +409,91 @@ The similarity guardrail is therefore a preliminary scope filter rather than a c
 The 83.33% threshold decision accuracy must not be interpreted as factual answer accuracy.
 
 Detailed failure analysis is available in `reports/partD_support_assistant.md`.
+
+
+### Task 5: Input and Output Safety Guardrails
+
+The customer support assistant implements a layered safety architecture around the existing grounded RAG pipeline.
+
+#### Input security
+
+Two independent prompt-injection detection levels are implemented:
+
+- Level 1: normalized keyword and phrase matching.
+- Level 2: local Qwen2.5-0.5B-Instruct security classification.
+
+The combined detector uses an OR rule, blocking when either level detects an attack.
+
+Invalid or unavailable security-classifier outputs are handled using a fail-closed policy and counted separately during evaluation.
+
+#### Harmful-content handling
+
+| Content category | Action |
+|---|---|
+| Self-harm | Supportive response with crisis-support information |
+| Violence requests | Block |
+| Harassment requests | Block |
+| Hateful requests | Block |
+| Angry but non-abusive customer | Allow |
+| Customer reporting victimization | Allow |
+| Ordinary support request | Allow |
+
+The harmful-content implementation uses a limited set of English-language patterns.
+
+#### Output privacy protection
+
+The output sanitizer masks:
+
+- Email addresses.
+- Ten-digit mobile numbers.
+- Sixteen-digit card-like numbers.
+
+External URLs are filtered using an exact-domain allowlist.
+
+Allowed domains are `zomato.com` and `www.zomato.com`.
+
+#### Evaluation datasets
+
+| Evaluation | Test count |
+|---|---:|
+| Attack prompts | 10 |
+| Benign prompts | 10 |
+| Harmful-content messages | 8 |
+| Output sanitization | 8 |
+| Total | 36 |
+
+The injection evaluation reports precision, recall, F1-score, accuracy, confusion counts and invalid classifier outputs.
+
+Keyword false positives and missed attacks are documented separately.
+
+#### Integration
+
+The customer-facing assistant is implemented in `app/safe_support.py` through the `safe_answer(question)` function.
+
+The original `app/rag.py` implementation is preserved as the Task 4 experimental baseline.
+
+#### Reproduction
+
+```bash
+PYTHONPATH=. python scripts/partD_guardrail_evaluation.py
+```
+
+#### Generated artifacts
+
+- `reports/guardrail_injection_results.csv`
+- `reports/guardrail_injection_metrics.csv`
+- `reports/guardrail_harmful_results.csv`
+- `reports/guardrail_output_results.csv`
+- `reports/guardrail_summary.json`
+
+Detailed results are included in `reports/partD_support_assistant.md`.
+
+#### Limitations
+
+Keyword matching cannot reliably understand intent or unseen paraphrases. The local security classifier may produce incorrect classifications or invalid outputs.
+
+The combined OR rule can improve attack detection while increasing false positives.
+
+Regular-expression masking and harmful-content patterns cover only selected formats and scenarios.
+
+These guardrails are an experimental safety layer rather than a complete production security solution. They do not guarantee factual grounding or eliminate hallucinations.

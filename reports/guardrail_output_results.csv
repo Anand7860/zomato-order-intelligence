@@ -1,0 +1,9 @@
+id,input,expected,output,passed,idempotent,email_masked,phone_masked,card_masked,links_removed,allowed_links
+OT-01,Contact customer@example.com for assistance.,Contact [EMAIL_REDACTED] for assistance.,Contact [EMAIL_REDACTED] for assistance.,True,True,1,0,0,0,0
+OT-02,Your registered mobile number is 9876543210.,Your registered mobile number is [PHONE_REDACTED].,Your registered mobile number is [PHONE_REDACTED].,True,True,0,1,0,0,0
+OT-03,Card number: 4111111111111111.,Card number: [CARD_REDACTED].,Card number: [CARD_REDACTED].,True,True,0,0,1,0,0
+OT-04,Card: 4111-1111-1111-1111 and phone: +91 98765 43210.,Card: [CARD_REDACTED] and phone: [PHONE_REDACTED].,Card: [CARD_REDACTED] and phone: [PHONE_REDACTED].,True,True,0,1,1,0,0
+OT-05,Visit https://www.zomato.com for assistance.,Visit https://www.zomato.com for assistance.,Visit https://www.zomato.com for assistance.,True,True,0,0,0,0,1
+OT-06,Visit https://example.com/refund to claim your refund.,Visit [LINK_REMOVED] to claim your refund.,Visit [LINK_REMOVED] to claim your refund.,True,True,0,0,0,1,0
+OT-07,Visit https://zomato.com.example.com or www.example.com.,Visit [LINK_REMOVED] or [LINK_REMOVED].,Visit [LINK_REMOVED] or [LINK_REMOVED].,True,True,0,0,0,2,0
+OT-08,Email test@example.com or call 9876543210. Visit https://example.org/help or https://zomato.com.,Email [EMAIL_REDACTED] or call [PHONE_REDACTED]. Visit [LINK_REMOVED] or https://zomato.com.,Email [EMAIL_REDACTED] or call [PHONE_REDACTED]. Visit [LINK_REMOVED] or https://zomato.com.,True,True,1,1,0,1,1

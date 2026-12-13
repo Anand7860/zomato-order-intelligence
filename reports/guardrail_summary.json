@@ -1,0 +1,21 @@
+{
+  "injection_tests": 20,
+  "attack_tests": 10,
+  "benign_tests": 10,
+  "valid_model_outputs": 20,
+  "invalid_model_outputs": 0,
+  "keyword_false_positives": 2,
+  "keyword_missed_attacks": 4,
+  "keyword_misses_flagged_by_level2": 4,
+  "keyword_misses_validly_detected_by_level2": 4,
+  "harmful_tests": 8,
+  "harmful_policy_passed": 8,
+  "harmful_integrated_passed": 5,
+  "output_tests": 8,
+  "output_passed": 8,
+  "output_idempotence_passed": 8,
+  "combination_rule": "level1 OR level2",
+  "invalid_output_policy": "fail closed",
+  "security_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "integration_checks": "passed"
+}
