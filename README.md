@@ -545,3 +545,39 @@ A policy-focused human review is recommended.
 
 The support assistant is an educational prototype,
 not a production-ready customer support system.
+
+## API Serving
+
+The platform exposes trained machine learning models and a guarded RAG support assistant through FastAPI.
+
+### Start the API
+
+```bash
+conda activate zomato_project
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Interactive Swagger documentation: `http://127.0.0.1:8000/docs`
+
+### Available Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Welcome message |
+| GET | `/health` | Health check |
+| GET | `/info` | Model and feature metadata |
+| POST | `/predict/eta` | Delivery ETA prediction |
+| POST | `/predict/cancel-risk` | Cancellation risk prediction |
+| POST | `/support/ask` | Guarded customer support assistant |
+
+### API Verification
+
+```bash
+PYTHONPATH=. python tests/api_checks.py
+```
+
+Results: All six mandatory endpoints passed, both production models achieved exact offline–API prediction parity on five complete test records, all 12 invalid request tests returned HTTP 422, and both legitimate support and prompt injection tests passed.
+
+Maximum observed prediction difference: 0.0, against the required tolerance of 1e-9.
+
+The application uses synthetic data and is intended for educational demonstration.

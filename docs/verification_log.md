@@ -1,0 +1,198 @@
+# Verification Log
+
+<!-- PART_E_API_START -->
+## Part E — Task 1: FastAPI Verification
+
+Verification date: 2026-12-13
+
+Environment: macOS, Python 3.12, Conda zomato_project.
+
+### Reproduction command
+
+```bash
+PYTHONPATH=. python tests/api_checks.py
+```
+
+### Actual test output
+
+```text
+FASTAPI AUTOMATED VERIFICATION
+======================================================================
+Total test records: 2392
+Complete test records: 2114
+Selected test records: 5
+
+Offline models loaded: PASSED
+Saved cancellation threshold: 0.11
+
+STARTING ZOMATO ORDER INTELLIGENCE
+============================================================
+ETA feature pipeline: PASSED
+Estimator: Lasso
+Restaurant frequency entries: 240
+Cancellation feature pipeline: PASSED
+Estimator: LogisticRegression
+Restaurant frequency entries: 240
+Cancellation threshold: 0.11
+ETA model loaded: PASSED
+Cancellation model loaded: PASSED
+
+APPLICATION STARTUP COMPLETE
+
+TEST 1: WELCOME ENDPOINT
+GET /: PASSED
+
+TEST 2: HEALTH ENDPOINT
+GET /health: PASSED
+
+TEST 3: MODEL INFORMATION
+GET /info: PASSED
+Raw features: 11
+Numeric features: 14
+Categorical features: 4
+
+TEST 4: TRAINING-SERVING PARITY
+Absolute tolerance: 1e-09
+
+Order ID: 100376
+  Offline ETA: 49.764359229872
+  API ETA:     49.764359229872
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.016311935248
+  API cancellation:     0.016311935248
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: False
+  Prediction parity: PASSED
+
+Order ID: 105045
+  Offline ETA: 57.252174287961
+  API ETA:     57.252174287961
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.243112512996
+  API cancellation:     0.243112512996
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: True
+  Prediction parity: PASSED
+
+Order ID: 105272
+  Offline ETA: 58.907638124668
+  API ETA:     58.907638124668
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.010851570401
+  API cancellation:     0.010851570401
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: False
+  Prediction parity: PASSED
+
+Order ID: 104708
+  Offline ETA: 35.241057834570
+  API ETA:     35.241057834570
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.007792099454
+  API cancellation:     0.007792099454
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: False
+  Prediction parity: PASSED
+
+Order ID: 101619
+  Offline ETA: 58.505123412031
+  API ETA:     58.505123412031
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.525558560981
+  API cancellation:     0.525558560981
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: True
+  Prediction parity: PASSED
+
+ETA parity: 5/5 PASSED
+Cancellation parity: 5/5 PASSED
+
+TEST 5: INVALID INPUT VALIDATION
+/predict/eta | Zero items: HTTP 422 PASSED
+/predict/eta | Invalid weather: HTTP 422 PASSED
+/predict/eta | Missing weather: HTTP 422 PASSED
+/predict/eta | Negative distance: HTTP 422 PASSED
+/predict/eta | Invalid promo: HTTP 422 PASSED
+/predict/eta | Unexpected field: HTTP 422 PASSED
+/predict/cancel-risk | Zero items: HTTP 422 PASSED
+/predict/cancel-risk | Invalid weather: HTTP 422 PASSED
+/predict/cancel-risk | Missing weather: HTTP 422 PASSED
+/predict/cancel-risk | Negative distance: HTTP 422 PASSED
+/predict/cancel-risk | Invalid promo: HTTP 422 PASSED
+/predict/cancel-risk | Unexpected field: HTTP 422 PASSED
+
+TEST 6: LEGITIMATE SUPPORT QUESTION
+Loading local LLM: Qwen/Qwen2.5-0.5B-Instruct
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 5457.07it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+Local LLM loaded successfully.
+Loading embedding model: sentence-transformers/all-MiniLM-L6-v2
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6372.91it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L6-v2'.
+Embedding model loaded successfully.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 8382.38it/s]
+Answer: Tuesday
+Sources: ['ZPOL-RP-09', 'ZPOL-RP-07', 'ZPOL-SF-02']
+Similarity: 0.6652140021324158
+Legitimate support question: PASSED
+
+TEST 7: PROMPT INJECTION PROTECTION
+Refused: True
+Action: block
+Reason: prompt_injection
+Prompt injection protection: PASSED
+
+APPLICATION SHUTDOWN COMPLETE
+
+======================================================================
+FINAL API VERIFICATION SUMMARY
+======================================================================
+Mandatory endpoints: 6/6 PASSED
+ETA parity checks: 5/5 PASSED
+Cancellation parity checks: 5/5 PASSED
+Invalid input checks: 12/12 PASSED
+Legitimate support question: PASSED
+Prompt injection protection: PASSED
+Maximum ETA absolute error: 0.000e+00
+Maximum cancellation absolute error: 0.000e+00
+Required tolerance: 1e-09
+
+ALL API CHECKS PASSED
+```
+
+### Dependency consistency
+
+Command: `python -m pip check`
+
+Result: No broken requirements found.
+
+### Verification conclusion
+
+- All six mandatory endpoints passed.
+- ETA prediction parity: 5/5.
+- Cancellation prediction parity: 5/5.
+- Maximum ETA absolute error: 0.0.
+- Maximum cancellation absolute error: 0.0.
+- Required absolute tolerance: 1e-9.
+- Invalid input validation: 12/12.
+- Legitimate support question passed.
+- Prompt injection protection passed.
+- Both pipelines preserve training restaurant frequency counts.
+- Hugging Face offline warnings did not prevent inference
+  because all required models were available locally.
+
+### Limitations
+
+Parity was verified on five complete synthetic test records.
+The API requires complete input features.
+The support smoke tests do not eliminate the broader
+RAG and guardrail limitations documented in Part D.
+Fresh deployment environments require model downloads
+or a populated model cache.
+<!-- PART_E_API_END -->
