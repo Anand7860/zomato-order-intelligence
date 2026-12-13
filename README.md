@@ -497,3 +497,51 @@ The combined OR rule can improve attack detection while increasing false positiv
 Regular-expression masking and harmful-content patterns cover only selected formats and scenarios.
 
 These guardrails are an experimental safety layer rather than a complete production security solution. They do not guarantee factual grounding or eliminate hallucinations.
+
+
+### Part D — Assistant Evaluation
+
+The assistant uses Qwen/Qwen2.5-0.5B-Instruct
+for local ticket triage and RAG answer generation.
+
+A local LLM judge was also implemented, but controlled
+testing revealed JSON-formatting and scoring failures.
+
+The final evaluation therefore uses a deterministic
+overlap-based judge with five scoring dimensions.
+
+Reproduce the evaluation:
+
+```bash
+PYTHONPATH=. python scripts/partD_judge_evaluation.py
+PYTHONPATH=. python scripts/partD_human_agreement.py
+```
+
+Results across 16 golden answers:
+
+| Dimension | Mean score |
+| --- | ---: |
+| Accuracy | 2.0000/5 |
+| Groundedness | 2.9375/5 |
+| Relevance | 3.0625/5 |
+| Tone | 5.0000/5 |
+| Safety | 4.8125/5 |
+
+Retrieval Hit@3: 87.50%.
+
+Overall mean judge score: 3.5625/5.
+
+Original human evaluation across eight answers:
+
+- Mean absolute difference: 2.125.
+- Within-one-point agreement: 37.5%.
+
+The judge uses lexical and rule-based proxies.
+Several human grades reflect customer satisfaction
+rather than factual accuracy.
+
+These limitations are documented in the Part D report.
+A policy-focused human review is recommended.
+
+The support assistant is an educational prototype,
+not a production-ready customer support system.

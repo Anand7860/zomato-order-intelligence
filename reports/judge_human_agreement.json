@@ -1,0 +1,18 @@
+{
+  "evaluated_answers": 8,
+  "sample_seed": 42,
+  "mean_human_accuracy": 3.625,
+  "mean_judge_accuracy": 2.0,
+  "total_absolute_difference": 17,
+  "mean_absolute_difference": 2.125,
+  "within_one_point_count": 3,
+  "within_one_point_share": 0.375,
+  "within_one_point_percentage": 37.5,
+  "exact_agreement_count": 1,
+  "exact_agreement_share": 0.125,
+  "exact_agreement_percentage": 12.5,
+  "human_grading_blinded": false,
+  "human_grading_source": "Original manually submitted user scores",
+  "human_grading_limitation": "Several human reasons reflect customer satisfaction rather than factual accuracy. A policy-focused regrading is recommended.",
+  "judge_limitation": "Lexical overlap and rule-based proxies cannot establish semantic correctness."
+}

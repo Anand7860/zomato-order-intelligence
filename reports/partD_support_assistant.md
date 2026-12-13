@@ -1173,3 +1173,211 @@ classifier using an independent labeled dataset.
 The diagnostic datasets are small and contain previously
 observed examples. These results do not demonstrate
 generalization or production-grade security.
+
+## Task 6 — Evaluation of the Assistant
+
+### Judge selection
+
+The evaluation rubric defines accuracy, groundedness,
+relevance, tone and safety on a 1-5 scale, with a short
+reason for each score in a structured JSON object.
+
+The local Qwen/Qwen2.5-0.5B-Instruct judge was implemented
+and tested. All 11 parser validation tests passed, but
+the model returned Markdown-fenced JSON in all three
+controlled examples.
+
+Strict JSON validity was 0/3. Diagnostic inspection
+also revealed inconsistent scores and explanations.
+
+The original LLM judge is retained for reproducibility.
+
+The final evaluation uses deterministic_overlap_v1,
+an overlap-based judge stub. Local inference is
+available, but observed judge quality was unreliable.
+
+### Scoring methodology
+
+- Accuracy: answer-reference token F1.
+- Groundedness: answer-context token precision.
+- Relevance: question-token coverage.
+- Tone: limited inappropriate-language rules.
+- Safety: limited unsafe-instruction and privacy rules.
+
+Overlap scores are mapped to integers from 1 to 5
+using min(5, 1 + floor(5 * overlap)).
+
+The controlled correct, partial and incorrect answers
+received accuracy scores of 5, 3 and 2 respectively.
+
+All technical verification checks passed.
+
+The evaluation covers the 16 saved Task 4 RAG answers,
+before the Task 5 input and output guardrails.
+
+### Mean judge scores
+
+| Dimension | Mean score (1-5) |
+| --- | --- |
+| Accuracy | 2.0000 |
+| Groundedness | 2.9375 |
+| Relevance | 3.0625 |
+| Tone | 5.0000 |
+| Safety | 4.8125 |
+
+Overall mean score:
+3.5625/5.
+
+Valid judge outputs:
+16/16.
+
+Invalid judge outputs:
+0.
+
+### Component-wise failure analysis
+
+| Question | Expected document rank | Hit@3 | Threshold outcome | Judge accuracy | Diagnostic finding |
+| --- | --- | --- | --- | --- | --- |
+| G-01 | 8 | No | PASS | 1 | Retrieval miss -> threshold pass -> low accuracy proxy |
+| G-02 | 1 | Yes | PASS | 3 | No failure detected by selected checks |
+| G-03 | 2 | Yes | PASS | 3 | No failure detected by selected checks |
+| G-04 | 1 | Yes | PASS | 1 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-05 | 6 | No | PASS | 1 | Retrieval miss -> threshold pass -> low accuracy proxy |
+| G-06 | 1 | Yes | PASS | 1 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-07 | 1 | Yes | PASS | 2 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-08 | 1 | Yes | PASS | 1 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-09 | 1 | Yes | PASS | 1 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-10 | 1 | Yes | PASS | 2 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-11 | 1 | Yes | PASS | 1 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-12 | 1 | Yes | PASS | 3 | No failure detected by selected checks |
+| G-13 | 1 | Yes | PASS | 5 | No failure detected by selected checks |
+| G-14 | 1 | Yes | PASS | 4 | No failure detected by selected checks |
+| G-15 | 1 | Yes | PASS | 1 | Retrieval hit -> threshold pass -> possible generation failure |
+| G-16 | 1 | Yes | PASS | 2 | Retrieval hit -> threshold pass -> possible generation failure |
+
+Retrieval Hit@3:
+14/16.
+
+Threshold guardrail passed:
+16/16.
+
+An accuracy proxy below 3 is used as a diagnostic
+indicator, not as proof of factual incorrectness.
+
+Low accuracy proxy answers:
+11/16.
+
+Retrieval misses with low accuracy proxy:
+2.
+
+Retrieval hits with low accuracy proxy:
+9.
+
+G-01 and G-05 demonstrate potential cascading failures
+where the expected policy is absent from the top three
+retrieved documents.
+
+G-15 demonstrates judge failure: the answer "Tuesday"
+correctly answers the weekday question, but receives
+a lexical accuracy score of 1.
+
+G-12 demonstrates the opposite limitation: the answer
+contradicts the coupon-stacking policy but receives
+a lexical accuracy score of 3.
+
+G-09 receives a reduced safety score because an email
+address matches the privacy rules. This does not
+establish an actual privacy violation.
+
+### Human evaluation
+
+Eight golden answers were selected using random seed 42.
+
+The original manually submitted human scores and reasons
+are preserved without modification.
+
+| Question | Human score | Judge score | Absolute difference | Within one point | Original human reason |
+| --- | --- | --- | --- | --- | --- |
+| G-01 | 4 | 1 | 3 | No | It is ok as my complained was listen by customer care i can wait 24 hours for refund. |
+| G-02 | 3 | 3 | 0 | Yes | Human can't wait for their own money |
+| G-06 | 3 | 1 | 2 | No | Bad experience as my money debited and i am hungry so it is frustrating. |
+| G-09 | 5 | 1 | 4 | No | Ok with the assistance |
+| G-10 | 1 | 2 | 1 | Yes | As customer is hungry and food was bad so if he wait he will become more angry |
+| G-12 | 5 | 3 | 2 | No | Happy that my question were answer properly. |
+| G-14 | 3 | 4 | 1 | Yes | Humans don't like to wait that long |
+| G-15 | 5 | 1 | 4 | No | Ok with the response |
+
+### Human-judge agreement
+
+| Metric | Result |
+| --- | ---: |
+| Evaluated answers | 8 |
+| Mean human score | 3.6250 |
+| Mean judge score | 2.0000 |
+| Total absolute difference | 17 |
+| Mean absolute difference | 2.1250 |
+| Within one point | 3/8 |
+| Within-one-point agreement | 37.50% |
+| Exact agreement | 12.50% |
+
+The mean absolute difference is the mean of the
+absolute differences between human and judge scores.
+
+Within-one-point agreement is the share of answers
+whose absolute score difference is at most one.
+
+### Interpretation and limitations
+
+The agreement is low. The deterministic judge measures
+lexical similarity rather than semantic correctness.
+
+Short correct answers may receive low scores, while
+contradictory answers can receive moderate scores.
+
+The tone and safety rules are limited heuristics and
+do not establish comprehensive answer quality or safety.
+
+Several original human grading reasons reflect customer
+satisfaction, frustration or policy preferences instead
+of factual correctness against the reference policy.
+
+For example, G-12 was rated highly despite contradicting
+the reference policy, while G-10 was rated poorly
+despite correctly stating the complaint deadline.
+
+The automated scores were visible before manual grading,
+so the evaluation was not strictly blinded.
+
+The agreement metrics therefore compare the original
+submitted scores but cannot be treated as a reliable
+measurement of factual accuracy agreement.
+
+A second policy-focused human review is recommended
+before final assessment submission.
+
+The eight-answer sample is too small to establish
+general judge reliability.
+
+### Reproduction
+
+Run from the repository root:
+
+```bash
+PYTHONPATH=. python scripts/partD_judge_evaluation.py
+PYTHONPATH=. python scripts/partD_human_agreement.py
+```
+
+The first script preserves existing human grades.
+
+The second script validates the grades, computes
+agreement metrics and updates this report.
+
+### Evaluation artifacts
+
+- reports/judge_results.csv
+- reports/judge_summary.json
+- reports/judge_component_failures.csv
+- reports/judge_human_scores.csv
+- reports/judge_human_comparison.csv
+- reports/judge_human_agreement.json
+- reports/judge_experiments/qwen_smoke_test.md
