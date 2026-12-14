@@ -524,3 +524,222 @@ drift in the normal dataset.
 The statistical drift detection acceptance
 criteria were satisfied.
 
+
+## Task 6 - Responsible AI
+
+### 6.1 Fairness Evaluation
+
+Production model: Logistic Regression
+
+Decision threshold: 0.11
+
+Evaluation dataset: 2392 held-out orders.
+
+The saved production pipeline was evaluated
+without retraining or threshold modification.
+
+#### City-wise Fairness Metrics
+
+| City | Orders | Positives | Selection rate | TPR | FPR | Precision |
+|---|---:|---:|---:|---:|---:|---:|
+| Bengaluru | 518 | 33 | 0.164093 | 0.484848 | 0.142268 | 0.188235 |
+| Delhi | 450 | 25 | 0.133333 | 0.520000 | 0.110588 | 0.216667 |
+| Hyderabad | 426 | 29 | 0.154930 | 0.655172 | 0.118388 | 0.287879 |
+| Mumbai | 525 | 29 | 0.203810 | 0.620690 | 0.179435 | 0.168224 |
+| Pune | 473 | 41 | 0.145877 | 0.536585 | 0.108796 | 0.318841 |
+
+#### City-wise Confusion Counts
+
+| City | TP | FP | TN | FN |
+|---|---:|---:|---:|---:|
+| Bengaluru | 16 | 69 | 416 | 17 |
+| Delhi | 13 | 47 | 378 | 12 |
+| Hyderabad | 19 | 47 | 350 | 10 |
+| Mumbai | 18 | 89 | 407 | 11 |
+| Pune | 22 | 47 | 385 | 19 |
+| Total | 88 | 299 | 1936 | 69 |
+
+#### Fairness Measures
+
+| Metric | Result |
+|---|---:|
+| Demographic parity difference | 0.070476 |
+| Equal-opportunity difference | 0.170324 |
+| False-positive rate difference | 0.070639 |
+| Selection ratio | 0.654206 |
+| Selection ratio screening threshold | 0.80 |
+
+Fairness screening status: FLAGGED.
+
+Mumbai has the highest selection rate at 20.38%,
+while Delhi has the lowest at 13.33%.
+
+The selection ratio is below the required 0.80
+screening threshold.
+
+Mumbai also has the highest false-positive rate
+and the lowest precision.
+
+Hyderabad has the highest true-positive rate,
+while Bengaluru has the lowest.
+
+#### Interpretation and Limitations
+
+Actual cancellation counts range from only
+25 to 41 per city.
+
+Consequently, city-level metrics may have
+substantial statistical uncertainty.
+
+Differences in order characteristics and underlying
+cancellation rates may contribute to the disparities.
+
+The observed differences do not establish causal
+discrimination.
+
+Synthetic data cannot establish real-world fairness.
+
+#### Proposed Mitigation
+
+Evaluate sample reweighting during training to
+reduce geographic disparities.
+
+Compare candidate models using validation-set
+fairness, PR-AUC and expected intervention cost.
+
+The trade-off is that reducing disparities may
+decrease predictive performance or increase
+operational costs.
+
+The existing production threshold remains unchanged.
+
+No fairness mitigation was trained or validated
+as part of this evaluation.
+
+#### Generated Artifacts
+
+- reports/fairness_city_metrics.csv
+- reports/fairness_summary.json
+- reports/fairness_overall.json
+
+All fairness calculation and production model
+parity checks passed, but the fairness screening
+threshold was not satisfied.
+
+
+### 6.2 Privacy Assessment
+
+The privacy audit classifies every CSV column
+and nested JSON key in the data directory.
+
+Implementation: mlops/privacy_audit.py
+
+Complete classification table:
+reports/privacy_classification.csv
+
+The audit covers the original eight datasets
+and six additional processed or evaluation files.
+
+#### Privacy Policy
+
+- Customer, user, order and ticket identifiers
+  are treated as linkable identifiers.
+- Restaurant identifiers identify business entities.
+- Geographic, temporal and transaction attributes
+  are treated as potential quasi-identifiers.
+- Free-text fields may contain personal information
+  and must be treated as potentially sensitive.
+- Synthetic identifiers do not represent real
+  customer identities.
+- Prediction logs exclude raw request bodies,
+  customer identifiers, order identifiers,
+  restaurant identifiers and API keys.
+- Identifiers are omitted from prediction logs
+  rather than hashed or pseudonymised.
+- Support responses pass through output privacy
+  sanitisation before being returned.
+- Raw support questions are not stored in the
+  structured prediction log.
+
+Pseudonymisation replaces identifying values with
+substitute identifiers that may remain linkable.
+
+Anonymisation reduces identification risk so that
+individuals are no longer reasonably identifiable.
+
+Removing identifiers alone does not guarantee
+anonymisation because remaining attributes may
+enable re-identification.
+
+The synthetic dataset is not evidence that an
+equivalent production dataset would be anonymous.
+
+### 6.3 Human Oversight
+
+The lower intervention threshold of 0.11 was
+selected by minimising training out-of-fold cost.
+
+The upper threshold of 0.41 is the first higher
+threshold in the training sweep achieving at
+least 50% precision.
+
+Upper threshold training OOF precision: 0.504202.
+
+The upper threshold is a proposed operational
+policy, not a validated optimal call threshold.
+
+#### Intervention Policy
+
+| Risk band | Probability | Action | Orders | Orders per 1000 | Observed cancellation rate |
+|---|---|---|---:|---:|---:|
+| Low | Below 0.11 | No action | 2005 | 838.210702 | 0.034414 |
+| Medium | 0.11 to below 0.41 | Confirmation message | 348 | 145.484950 | 0.186782 |
+| High | At least 0.41 | Human support call | 39 | 16.304348 | 0.589744 |
+
+#### Observed Outcomes
+
+| Risk band | Cancelled | Completed |
+|---|---:|---:|
+| Low | 69 | 1936 |
+| Medium | 65 | 283 |
+| High | 23 | 16 |
+| Total | 157 | 2235 |
+
+#### Cost Implications
+
+| Risk band | Assumed unit cost INR | Operating cost per 1000 INR | Part B error cost per 1000 INR |
+|---|---:|---:|---:|
+| Low | 0 | 0.000000 | 3461.538462 |
+| Medium | 2 | 290.969900 | 1774.665552 |
+| High | 25 | 407.608696 | 100.334448 |
+| Total | N/A | 698.578595 | 5336.538462 |
+
+Message and call costs are illustrative assumptions,
+not measured Zomato operating costs.
+
+Part B error costs are reported separately from
+intervention operating costs.
+
+Intervention effectiveness has not been measured.
+No prevented cancellations or realised savings
+are claimed.
+
+#### Human Control
+
+- Do not automatically cancel orders.
+- Do not penalise customers based on model scores.
+- Human agents retain final decision authority.
+- Agents may override recommendations.
+- Customers must be able to decline interventions.
+- Monitor intervention burden across cities.
+- Investigate geographic fairness disparities.
+- Validate effectiveness before production rollout.
+
+The intervention policy is an offline simulation.
+No messaging or telephone service is connected.
+
+#### Generated Artifacts
+
+- reports/human_oversight_policy.csv
+- reports/human_oversight_summary.json
+

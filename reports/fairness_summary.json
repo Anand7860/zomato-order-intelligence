@@ -1,0 +1,14 @@
+{
+    "demographic_parity_difference": 0.07047619047619047,
+    "equal_opportunity_difference": 0.17032392894461856,
+    "false_positive_rate_difference": 0.07063918757467146,
+    "selection_ratio": 0.6542056074766355,
+    "selection_ratio_threshold": 0.8,
+    "selection_ratio_flagged": true,
+    "lowest_selection_city": "Delhi",
+    "highest_selection_city": "Mumbai",
+    "minimum_city_positives": 25,
+    "maximum_city_positives": 41,
+    "threshold": 0.11,
+    "test_orders": 2392
+}

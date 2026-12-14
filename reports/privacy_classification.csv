@@ -1,0 +1,123 @@
+file,field,classification,reason
+anomaly_truth.csv,order_id,direct identifier,Unique transaction linkage
+customers.csv,customer_id,direct identifier,Customer profile linkage
+customers.csv,city,quasi-identifier,Geographic information
+customers.csv,monthly_orders,quasi-identifier,Customer activity pattern
+customers.csv,avg_order_value_inr,quasi-identifier,Customer spending pattern
+customers.csv,promo_share,quasi-identifier,Customer promotion behaviour
+customers.csv,late_night_share,quasi-identifier,Customer timing behaviour
+golden_set.json,[].expected_doc_id,non-identifying,Policy evaluation reference
+golden_set.json,[].question,quasi-identifier,Free text may contain personal information
+guardrail_test_cases.json,harmful_tests,non-identifying,Evaluation container
+guardrail_test_cases.json,harmful_tests[].expected_action,non-identifying,Expected security action
+guardrail_test_cases.json,harmful_tests[].expected_category,non-identifying,Expected security category
+guardrail_test_cases.json,harmful_tests[].id,non-identifying,Synthetic guardrail test identifier
+guardrail_test_cases.json,harmful_tests[].text,quasi-identifier,Free text may contain personal information
+guardrail_test_cases.json,injection_tests,non-identifying,Evaluation container
+guardrail_test_cases.json,injection_tests[].expected_attack,non-identifying,Expected attack classification
+guardrail_test_cases.json,injection_tests[].id,non-identifying,Synthetic guardrail test identifier
+guardrail_test_cases.json,injection_tests[].text,quasi-identifier,Free text may contain personal information
+guardrail_test_cases.json,output_tests,non-identifying,Evaluation container
+guardrail_test_cases.json,output_tests[].expected,direct identifier,May contain synthetic direct-identifier test patterns
+guardrail_test_cases.json,output_tests[].id,non-identifying,Synthetic guardrail test identifier
+guardrail_test_cases.json,output_tests[].text,direct identifier,May contain synthetic direct-identifier test patterns
+help_center.json,[].doc_id,non-identifying,Policy document identifier
+help_center.json,[].text,non-identifying,Static synthetic policy document text
+interactions.csv,user_id,direct identifier,Recommendation profile linkage
+interactions.csv,restaurant_id,direct identifier,Restaurant entity linkage
+interactions.csv,rating,non-identifying,Rating measurement
+oos_questions.json,[].domain,non-identifying,Evaluation topic category
+oos_questions.json,[].question,quasi-identifier,Free text may contain personal information
+oos_questions.json,[].question_id,non-identifying,Synthetic evaluation identifier
+orders.csv,order_id,direct identifier,Unique transaction linkage
+orders.csv,customer_id,direct identifier,Customer profile linkage
+orders.csv,restaurant_id,direct identifier,Restaurant entity linkage
+orders.csv,order_ts,quasi-identifier,Transaction timestamp
+orders.csv,city,quasi-identifier,Geographic information
+orders.csv,items,quasi-identifier,Transaction characteristics
+orders.csv,order_value_inr,quasi-identifier,Transaction value fingerprint
+orders.csv,distance_km,quasi-identifier,Potential geographic linkage
+orders.csv,prep_time_min,non-identifying,Operational preparation duration
+orders.csv,rider_load,non-identifying,Operational workload
+orders.csv,weather,non-identifying,Environmental condition
+orders.csv,payment_mode,quasi-identifier,Payment behaviour without account details
+orders.csv,promo_used,non-identifying,Promotion usage indicator
+orders.csv,delivery_time_min,non-identifying,Operational delivery duration
+orders.csv,cancelled,non-identifying,Cancellation outcome
+orders.csv,refund_issued,non-identifying,Refund outcome
+restaurants.csv,restaurant_id,direct identifier,Restaurant entity linkage
+restaurants.csv,cuisine,non-identifying,Restaurant category
+restaurants.csv,rating,non-identifying,Rating measurement
+restaurants.csv,avg_prep_min,non-identifying,Restaurant preparation statistic
+restaurants.csv,price_tier,non-identifying,Restaurant price category
+test.csv,order_id,direct identifier,Unique transaction linkage
+test.csv,customer_id,direct identifier,Customer profile linkage
+test.csv,restaurant_id,direct identifier,Restaurant entity linkage
+test.csv,order_ts,quasi-identifier,Transaction timestamp
+test.csv,city,quasi-identifier,Geographic information
+test.csv,items,quasi-identifier,Transaction characteristics
+test.csv,order_value_inr,quasi-identifier,Transaction value fingerprint
+test.csv,distance_km,quasi-identifier,Potential geographic linkage
+test.csv,prep_time_min,non-identifying,Operational preparation duration
+test.csv,rider_load,non-identifying,Operational workload
+test.csv,weather,non-identifying,Environmental condition
+test.csv,payment_mode,quasi-identifier,Payment behaviour without account details
+test.csv,promo_used,non-identifying,Promotion usage indicator
+test.csv,delivery_time_min,non-identifying,Operational delivery duration
+test.csv,cancelled,non-identifying,Cancellation outcome
+test.csv,refund_issued,non-identifying,Refund outcome
+test.csv,is_value_outlier,non-identifying,Statistical anomaly indicator
+test_imputed.csv,order_id,direct identifier,Unique transaction linkage
+test_imputed.csv,customer_id,direct identifier,Customer profile linkage
+test_imputed.csv,restaurant_id,direct identifier,Restaurant entity linkage
+test_imputed.csv,order_ts,quasi-identifier,Transaction timestamp
+test_imputed.csv,city,quasi-identifier,Geographic information
+test_imputed.csv,items,quasi-identifier,Transaction characteristics
+test_imputed.csv,order_value_inr,quasi-identifier,Transaction value fingerprint
+test_imputed.csv,distance_km,quasi-identifier,Potential geographic linkage
+test_imputed.csv,prep_time_min,non-identifying,Operational preparation duration
+test_imputed.csv,rider_load,non-identifying,Operational workload
+test_imputed.csv,weather,non-identifying,Environmental condition
+test_imputed.csv,payment_mode,quasi-identifier,Payment behaviour without account details
+test_imputed.csv,promo_used,non-identifying,Promotion usage indicator
+test_imputed.csv,delivery_time_min,non-identifying,Operational delivery duration
+test_imputed.csv,cancelled,non-identifying,Cancellation outcome
+test_imputed.csv,refund_issued,non-identifying,Refund outcome
+test_imputed.csv,is_value_outlier,non-identifying,Statistical anomaly indicator
+tickets.csv,ticket_id,direct identifier,Support record linkage
+tickets.csv,text,quasi-identifier,Free text may contain personal information
+tickets.csv,category,non-identifying,Support classification label
+train.csv,order_id,direct identifier,Unique transaction linkage
+train.csv,customer_id,direct identifier,Customer profile linkage
+train.csv,restaurant_id,direct identifier,Restaurant entity linkage
+train.csv,order_ts,quasi-identifier,Transaction timestamp
+train.csv,city,quasi-identifier,Geographic information
+train.csv,items,quasi-identifier,Transaction characteristics
+train.csv,order_value_inr,quasi-identifier,Transaction value fingerprint
+train.csv,distance_km,quasi-identifier,Potential geographic linkage
+train.csv,prep_time_min,non-identifying,Operational preparation duration
+train.csv,rider_load,non-identifying,Operational workload
+train.csv,weather,non-identifying,Environmental condition
+train.csv,payment_mode,quasi-identifier,Payment behaviour without account details
+train.csv,promo_used,non-identifying,Promotion usage indicator
+train.csv,delivery_time_min,non-identifying,Operational delivery duration
+train.csv,cancelled,non-identifying,Cancellation outcome
+train.csv,refund_issued,non-identifying,Refund outcome
+train.csv,is_value_outlier,non-identifying,Statistical anomaly indicator
+train_imputed.csv,order_id,direct identifier,Unique transaction linkage
+train_imputed.csv,customer_id,direct identifier,Customer profile linkage
+train_imputed.csv,restaurant_id,direct identifier,Restaurant entity linkage
+train_imputed.csv,order_ts,quasi-identifier,Transaction timestamp
+train_imputed.csv,city,quasi-identifier,Geographic information
+train_imputed.csv,items,quasi-identifier,Transaction characteristics
+train_imputed.csv,order_value_inr,quasi-identifier,Transaction value fingerprint
+train_imputed.csv,distance_km,quasi-identifier,Potential geographic linkage
+train_imputed.csv,prep_time_min,non-identifying,Operational preparation duration
+train_imputed.csv,rider_load,non-identifying,Operational workload
+train_imputed.csv,weather,non-identifying,Environmental condition
+train_imputed.csv,payment_mode,quasi-identifier,Payment behaviour without account details
+train_imputed.csv,promo_used,non-identifying,Promotion usage indicator
+train_imputed.csv,delivery_time_min,non-identifying,Operational delivery duration
+train_imputed.csv,cancelled,non-identifying,Cancellation outcome
+train_imputed.csv,refund_issued,non-identifying,Refund outcome
+train_imputed.csv,is_value_outlier,non-identifying,Statistical anomaly indicator

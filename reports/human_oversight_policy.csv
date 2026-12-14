@@ -1,0 +1,4 @@
+risk_band,probability_range,action,orders,actual_cancelled,actual_completed,orders_per_1000,observed_cancel_rate,assumed_intervention_unit_cost_inr,intervention_cost_per_1000,partB_error_cost_per_1000
+low,p < 0.11,No action,2005,69,1936,838.2107023411371,0.0344139650872818,0.0,0.0,3461.538461538462
+medium,0.11 <= p < 0.41,Proactive confirmation message,348,65,283,145.4849498327759,0.1867816091954023,2.0,290.9698996655518,1774.665551839465
+high,p >= 0.41,Human support call,39,23,16,16.304347826086957,0.5897435897435898,25.0,407.60869565217394,100.33444816053512

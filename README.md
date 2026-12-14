@@ -763,3 +763,75 @@ Detailed results are available in:
 - reports/partE_serving_and_responsible_ai.md
 - docs/verification_log.md
 
+
+## Responsible AI
+
+The project includes geographic fairness evaluation,
+privacy classification, model documentation and
+a proposed human-supervised intervention policy.
+
+### Reproduction Commands
+
+```bash
+PYTHONPATH=. python mlops/responsible_ai.py
+
+PYTHONPATH=. python mlops/privacy_audit.py
+
+PYTHONPATH=. python mlops/human_oversight.py
+```
+
+### Expected Execution Results
+
+| Module | Successful execution message |
+|---|---|
+| responsible_ai.py | ALL FAIRNESS EVALUATION CHECKS PASSED |
+| privacy_audit.py | ALL PRIVACY AUDIT CHECKS PASSED |
+| human_oversight.py | ALL HUMAN OVERSIGHT CHECKS PASSED |
+
+### Fairness Results
+
+| Metric | Result |
+|---|---:|
+| Production threshold | 0.11 |
+| Demographic parity difference | 0.070476 |
+| Equal-opportunity difference | 0.170324 |
+| Selection ratio | 0.654206 |
+| Selection ratio screening threshold | 0.80 |
+
+Fairness screening is FLAGGED.
+
+The observed geographic disparities require
+further investigation before real-world deployment.
+
+### Privacy Policy
+
+Prediction logs do not store customer identifiers,
+order identifiers or raw request bodies.
+
+A field-level privacy classification is available
+in reports/privacy_classification.csv.
+
+### Human Oversight Policy
+
+| Risk band | Action | Orders per 1000 |
+|---|---|---:|
+| Below 0.11 | No additional action | 838.21 |
+| 0.11 to below 0.41 | Confirmation message | 145.48 |
+| At least 0.41 | Human support call | 16.30 |
+
+Illustrative intervention operating cost:
+INR 698.58 per 1000 orders.
+
+Intervention effectiveness has not been validated.
+
+No automatic order cancellation or customer
+penalty is permitted by the proposed policy.
+
+### Model Documentation
+
+- [ETA Model Card](docs/model_card_eta.md)
+- [Cancellation Model Card](docs/model_card_cancel_risk.md)
+- [Engineering Decisions and Risk Register](docs/decisions.md)
+- [Part E Report](reports/partE_serving_and_responsible_ai.md)
+- [Verification Log](docs/verification_log.md)
+

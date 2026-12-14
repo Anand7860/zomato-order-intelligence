@@ -1,0 +1,18 @@
+{
+    "orders": 2392,
+    "actual_positives": 157,
+    "actual_negatives": 2235,
+    "flagged_orders": 387,
+    "tp": 88,
+    "fp": 299,
+    "tn": 1936,
+    "fn": 69,
+    "actual_cancel_rate": 0.06563545150501672,
+    "selection_rate": 0.16178929765886288,
+    "true_positive_rate": 0.5605095541401274,
+    "false_positive_rate": 0.1337807606263982,
+    "precision": 0.22739018087855298,
+    "threshold": 0.11,
+    "pr_auc_average_precision": 0.33936280699877913,
+    "roc_auc": 0.8110232405705411
+}

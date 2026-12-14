@@ -1,0 +1,10 @@
+{
+    "lower_threshold": 0.11,
+    "upper_threshold": 0.41,
+    "test_orders": 2392,
+    "partB_error_cost_per_1000": 5336.538461538462,
+    "assumed_message_cost_inr": 2.0,
+    "assumed_call_cost_inr": 25.0,
+    "illustrative_operating_cost_per_1000": 698.5785953177258,
+    "intervention_effectiveness_validated": false
+}

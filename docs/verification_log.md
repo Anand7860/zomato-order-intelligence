@@ -1171,3 +1171,369 @@ The single-bin PSI convention for promo_used
 cannot detect changes in its binary proportions.
 
 <!-- PART_E_DRIFT_END -->
+
+<!-- PART_E_RESPONSIBLE_AI_START -->
+
+## Part E - Task 6: Responsible AI
+
+Verification date: 2026-12-14
+
+### Fairness Evaluation
+
+Reproduction command:
+
+```bash
+PYTHONPATH=. python mlops/responsible_ai.py
+```
+
+Actual execution output:
+
+```text
+ZOMATO RESPONSIBLE AI EVALUATION
+======================================================================
+
+DATA AND MODEL VALIDATION: PASSED
+Test orders: 2392
+Production estimator: LogisticRegression
+Production threshold: 0.11
+
+OVERALL PRODUCTION MODEL METRICS
+{
+    "orders": 2392,
+    "actual_positives": 157,
+    "actual_negatives": 2235,
+    "flagged_orders": 387,
+    "tp": 88,
+    "fp": 299,
+    "tn": 1936,
+    "fn": 69,
+    "actual_cancel_rate": 0.06563545150501672,
+    "selection_rate": 0.16178929765886288,
+    "true_positive_rate": 0.5605095541401274,
+    "false_positive_rate": 0.1337807606263982,
+    "precision": 0.22739018087855298,
+    "threshold": 0.11,
+    "pr_auc_average_precision": 0.33936280699877913,
+    "roc_auc": 0.8110232405705411
+}
+
+CITY-WISE FAIRNESS METRICS
+======================================================================
+     city  orders  actual_positives  flagged_orders  selection_rate  true_positive_rate  false_positive_rate  precision
+Bengaluru     518                33              85        0.164093            0.484848             0.142268   0.188235
+    Delhi     450                25              60        0.133333            0.520000             0.110588   0.216667
+Hyderabad     426                29              66        0.154930            0.655172             0.118388   0.287879
+   Mumbai     525                29             107        0.203810            0.620690             0.179435   0.168224
+     Pune     473                41              69        0.145877            0.536585             0.108796   0.318841
+
+CITY-WISE CONFUSION COUNTS
+     city  tp  fp  tn  fn
+Bengaluru  16  69 416  17
+    Delhi  13  47 378  12
+Hyderabad  19  47 350  10
+   Mumbai  18  89 407  11
+     Pune  22  47 385  19
+
+FAIRNESS SUMMARY
+{
+    "demographic_parity_difference": 0.07047619047619047,
+    "equal_opportunity_difference": 0.17032392894461856,
+    "false_positive_rate_difference": 0.07063918757467146,
+    "selection_ratio": 0.6542056074766355,
+    "selection_ratio_threshold": 0.8,
+    "selection_ratio_flagged": true,
+    "lowest_selection_city": "Delhi",
+    "highest_selection_city": "Mumbai",
+    "minimum_city_positives": 25,
+    "maximum_city_positives": 41,
+    "threshold": 0.11,
+    "test_orders": 2392
+}
+
+SELECTION RATIO ASSESSMENT
+FLAGGED: Selection ratio below 0.80
+
+INTERPRETATION LIMITATIONS
+City groups contain relatively few actual cancellation events.
+Observed disparities do not establish causal discrimination.
+Meeting the selection ratio threshold does not prove overall fairness.
+
+PRODUCTION MODEL PARITY: PASSED
+Five city groups: PASSED
+Group count consistency: PASSED
+Fairness metric validation: PASSED
+
+REPORTS SAVED
+reports/fairness_city_metrics.csv
+reports/fairness_summary.json
+reports/fairness_overall.json
+
+ALL FAIRNESS EVALUATION CHECKS PASSED
+```
+
+### Privacy Audit
+
+Reproduction command:
+
+```bash
+PYTHONPATH=. python mlops/privacy_audit.py
+```
+
+Actual execution output:
+
+```text
+ZOMATO PRIVACY DATA AUDIT
+======================================================================
+
+DATA FILE COVERAGE
+                     file  fields
+        anomaly_truth.csv       1
+            customers.csv       6
+          golden_set.json       2
+guardrail_test_cases.json      13
+         help_center.json       2
+         interactions.csv       3
+       oos_questions.json       3
+               orders.csv      16
+          restaurants.csv       5
+                 test.csv      17
+         test_imputed.csv      17
+              tickets.csv       3
+                train.csv      17
+        train_imputed.csv      17
+
+CLASSIFICATION SUMMARY
+classification
+non-identifying      59
+quasi-identifier     40
+direct identifier    23
+Name: count, dtype: int64
+
+Total files: 14
+Total fields classified: 122
+Unclassified fields: 0
+Duplicate field entries: 0
+
+PRIVACY CLASSIFICATION TABLE
+                     file                             field    classification                                                reason
+        anomaly_truth.csv                          order_id direct identifier                            Unique transaction linkage
+            customers.csv                       customer_id direct identifier                              Customer profile linkage
+            customers.csv                              city  quasi-identifier                                Geographic information
+            customers.csv                    monthly_orders  quasi-identifier                             Customer activity pattern
+            customers.csv               avg_order_value_inr  quasi-identifier                             Customer spending pattern
+            customers.csv                       promo_share  quasi-identifier                          Customer promotion behaviour
+            customers.csv                  late_night_share  quasi-identifier                             Customer timing behaviour
+          golden_set.json                [].expected_doc_id   non-identifying                           Policy evaluation reference
+          golden_set.json                       [].question  quasi-identifier            Free text may contain personal information
+guardrail_test_cases.json                     harmful_tests   non-identifying                                  Evaluation container
+guardrail_test_cases.json   harmful_tests[].expected_action   non-identifying                              Expected security action
+guardrail_test_cases.json harmful_tests[].expected_category   non-identifying                            Expected security category
+guardrail_test_cases.json                harmful_tests[].id   non-identifying                   Synthetic guardrail test identifier
+guardrail_test_cases.json              harmful_tests[].text  quasi-identifier            Free text may contain personal information
+guardrail_test_cases.json                   injection_tests   non-identifying                                  Evaluation container
+guardrail_test_cases.json injection_tests[].expected_attack   non-identifying                        Expected attack classification
+guardrail_test_cases.json              injection_tests[].id   non-identifying                   Synthetic guardrail test identifier
+guardrail_test_cases.json            injection_tests[].text  quasi-identifier            Free text may contain personal information
+guardrail_test_cases.json                      output_tests   non-identifying                                  Evaluation container
+guardrail_test_cases.json           output_tests[].expected direct identifier May contain synthetic direct-identifier test patterns
+guardrail_test_cases.json                 output_tests[].id   non-identifying                   Synthetic guardrail test identifier
+guardrail_test_cases.json               output_tests[].text direct identifier May contain synthetic direct-identifier test patterns
+         help_center.json                         [].doc_id   non-identifying                            Policy document identifier
+         help_center.json                           [].text   non-identifying                 Static synthetic policy document text
+         interactions.csv                           user_id direct identifier                        Recommendation profile linkage
+         interactions.csv                     restaurant_id direct identifier                             Restaurant entity linkage
+         interactions.csv                            rating   non-identifying                                    Rating measurement
+       oos_questions.json                         [].domain   non-identifying                             Evaluation topic category
+       oos_questions.json                       [].question  quasi-identifier            Free text may contain personal information
+       oos_questions.json                    [].question_id   non-identifying                       Synthetic evaluation identifier
+               orders.csv                          order_id direct identifier                            Unique transaction linkage
+               orders.csv                       customer_id direct identifier                              Customer profile linkage
+               orders.csv                     restaurant_id direct identifier                             Restaurant entity linkage
+               orders.csv                          order_ts  quasi-identifier                                 Transaction timestamp
+               orders.csv                              city  quasi-identifier                                Geographic information
+               orders.csv                             items  quasi-identifier                           Transaction characteristics
+               orders.csv                   order_value_inr  quasi-identifier                         Transaction value fingerprint
+               orders.csv                       distance_km  quasi-identifier                          Potential geographic linkage
+               orders.csv                     prep_time_min   non-identifying                      Operational preparation duration
+               orders.csv                        rider_load   non-identifying                                  Operational workload
+               orders.csv                           weather   non-identifying                               Environmental condition
+               orders.csv                      payment_mode  quasi-identifier             Payment behaviour without account details
+               orders.csv                        promo_used   non-identifying                             Promotion usage indicator
+               orders.csv                 delivery_time_min   non-identifying                         Operational delivery duration
+               orders.csv                         cancelled   non-identifying                                  Cancellation outcome
+               orders.csv                     refund_issued   non-identifying                                        Refund outcome
+          restaurants.csv                     restaurant_id direct identifier                             Restaurant entity linkage
+          restaurants.csv                           cuisine   non-identifying                                   Restaurant category
+          restaurants.csv                            rating   non-identifying                                    Rating measurement
+          restaurants.csv                      avg_prep_min   non-identifying                      Restaurant preparation statistic
+          restaurants.csv                        price_tier   non-identifying                             Restaurant price category
+                 test.csv                          order_id direct identifier                            Unique transaction linkage
+                 test.csv                       customer_id direct identifier                              Customer profile linkage
+                 test.csv                     restaurant_id direct identifier                             Restaurant entity linkage
+                 test.csv                          order_ts  quasi-identifier                                 Transaction timestamp
+                 test.csv                              city  quasi-identifier                                Geographic information
+                 test.csv                             items  quasi-identifier                           Transaction characteristics
+                 test.csv                   order_value_inr  quasi-identifier                         Transaction value fingerprint
+                 test.csv                       distance_km  quasi-identifier                          Potential geographic linkage
+                 test.csv                     prep_time_min   non-identifying                      Operational preparation duration
+                 test.csv                        rider_load   non-identifying                                  Operational workload
+                 test.csv                           weather   non-identifying                               Environmental condition
+                 test.csv                      payment_mode  quasi-identifier             Payment behaviour without account details
+                 test.csv                        promo_used   non-identifying                             Promotion usage indicator
+                 test.csv                 delivery_time_min   non-identifying                         Operational delivery duration
+                 test.csv                         cancelled   non-identifying                                  Cancellation outcome
+                 test.csv                     refund_issued   non-identifying                                        Refund outcome
+                 test.csv                  is_value_outlier   non-identifying                         Statistical anomaly indicator
+         test_imputed.csv                          order_id direct identifier                            Unique transaction linkage
+         test_imputed.csv                       customer_id direct identifier                              Customer profile linkage
+         test_imputed.csv                     restaurant_id direct identifier                             Restaurant entity linkage
+         test_imputed.csv                          order_ts  quasi-identifier                                 Transaction timestamp
+         test_imputed.csv                              city  quasi-identifier                                Geographic information
+         test_imputed.csv                             items  quasi-identifier                           Transaction characteristics
+         test_imputed.csv                   order_value_inr  quasi-identifier                         Transaction value fingerprint
+         test_imputed.csv                       distance_km  quasi-identifier                          Potential geographic linkage
+         test_imputed.csv                     prep_time_min   non-identifying                      Operational preparation duration
+         test_imputed.csv                        rider_load   non-identifying                                  Operational workload
+         test_imputed.csv                           weather   non-identifying                               Environmental condition
+         test_imputed.csv                      payment_mode  quasi-identifier             Payment behaviour without account details
+         test_imputed.csv                        promo_used   non-identifying                             Promotion usage indicator
+         test_imputed.csv                 delivery_time_min   non-identifying                         Operational delivery duration
+         test_imputed.csv                         cancelled   non-identifying                                  Cancellation outcome
+         test_imputed.csv                     refund_issued   non-identifying                                        Refund outcome
+         test_imputed.csv                  is_value_outlier   non-identifying                         Statistical anomaly indicator
+              tickets.csv                         ticket_id direct identifier                                Support record linkage
+              tickets.csv                              text  quasi-identifier            Free text may contain personal information
+              tickets.csv                          category   non-identifying                          Support classification label
+                train.csv                          order_id direct identifier                            Unique transaction linkage
+                train.csv                       customer_id direct identifier                              Customer profile linkage
+                train.csv                     restaurant_id direct identifier                             Restaurant entity linkage
+                train.csv                          order_ts  quasi-identifier                                 Transaction timestamp
+                train.csv                              city  quasi-identifier                                Geographic information
+                train.csv                             items  quasi-identifier                           Transaction characteristics
+                train.csv                   order_value_inr  quasi-identifier                         Transaction value fingerprint
+                train.csv                       distance_km  quasi-identifier                          Potential geographic linkage
+                train.csv                     prep_time_min   non-identifying                      Operational preparation duration
+                train.csv                        rider_load   non-identifying                                  Operational workload
+                train.csv                           weather   non-identifying                               Environmental condition
+                train.csv                      payment_mode  quasi-identifier             Payment behaviour without account details
+                train.csv                        promo_used   non-identifying                             Promotion usage indicator
+                train.csv                 delivery_time_min   non-identifying                         Operational delivery duration
+                train.csv                         cancelled   non-identifying                                  Cancellation outcome
+                train.csv                     refund_issued   non-identifying                                        Refund outcome
+                train.csv                  is_value_outlier   non-identifying                         Statistical anomaly indicator
+        train_imputed.csv                          order_id direct identifier                            Unique transaction linkage
+        train_imputed.csv                       customer_id direct identifier                              Customer profile linkage
+        train_imputed.csv                     restaurant_id direct identifier                             Restaurant entity linkage
+        train_imputed.csv                          order_ts  quasi-identifier                                 Transaction timestamp
+        train_imputed.csv                              city  quasi-identifier                                Geographic information
+        train_imputed.csv                             items  quasi-identifier                           Transaction characteristics
+        train_imputed.csv                   order_value_inr  quasi-identifier                         Transaction value fingerprint
+        train_imputed.csv                       distance_km  quasi-identifier                          Potential geographic linkage
+        train_imputed.csv                     prep_time_min   non-identifying                      Operational preparation duration
+        train_imputed.csv                        rider_load   non-identifying                                  Operational workload
+        train_imputed.csv                           weather   non-identifying                               Environmental condition
+        train_imputed.csv                      payment_mode  quasi-identifier             Payment behaviour without account details
+        train_imputed.csv                        promo_used   non-identifying                             Promotion usage indicator
+        train_imputed.csv                 delivery_time_min   non-identifying                         Operational delivery duration
+        train_imputed.csv                         cancelled   non-identifying                                  Cancellation outcome
+        train_imputed.csv                     refund_issued   non-identifying                                        Refund outcome
+        train_imputed.csv                  is_value_outlier   non-identifying                         Statistical anomaly indicator
+
+PRIVACY POLICY
+Do not store identifiers in prediction logs.
+Pseudonymisation replaces identifiers with substitute values that may remain linkable.
+Anonymisation removes identification risk to the point that individuals are no longer reasonably identifiable.
+Identifier removal alone does not establish complete anonymisation.
+
+REPORT SAVED
+reports/privacy_classification.csv
+
+ALL PRIVACY AUDIT CHECKS PASSED
+```
+
+### Human Oversight
+
+Reproduction command:
+
+```bash
+PYTHONPATH=. python mlops/human_oversight.py
+```
+
+Actual execution output:
+
+```text
+ZOMATO HUMAN OVERSIGHT POLICY
+======================================================================
+
+THRESHOLD DERIVATION
+Lower threshold: 0.11
+Minimum OOF cost: 5676.734949832776
+Upper threshold: 0.41
+Upper threshold OOF precision: 0.5042016806722689
+
+HUMAN OVERSIGHT POLICY TABLE
+risk_band probability_range                         action  orders  actual_cancelled  actual_completed  orders_per_1000  observed_cancel_rate  assumed_intervention_unit_cost_inr  intervention_cost_per_1000  partB_error_cost_per_1000
+      low          p < 0.11                      No action    2005                69              1936       838.210702              0.034414                            0.000000                    0.000000                3461.538462
+   medium  0.11 <= p < 0.41 Proactive confirmation message     348                65               283       145.484950              0.186782                            2.000000                  290.969900                1774.665552
+     high         p >= 0.41             Human support call      39                23                16        16.304348              0.589744                           25.000000                  407.608696                 100.334448
+
+COST IMPLICATIONS
+Part B error cost per 1000: 5336.538462
+Illustrative intervention operating cost per 1000: 698.578595
+Illustrative message cost: INR 2 per order
+Illustrative human call cost: INR 25 per order
+Intervention effectiveness has not been measured.
+No actual savings or prevented cancellations are claimed.
+Do not automatically cancel or penalise an order based on model scores.
+
+POLICY VOLUME VALIDATION: PASSED
+PRODUCTION FLAG PARITY: PASSED
+PART B COST PARITY: PASSED
+
+ALL HUMAN OVERSIGHT CHECKS PASSED
+```
+
+### Privacy Coverage
+
+- Files classified: 14
+- Field entries classified: 122
+- Missing classifications: 0
+- Duplicate entries: 0
+
+### Responsible AI Findings
+
+- Production cancellation threshold: 0.11.
+- Selection ratio: 0.654206.
+- Fairness screening: FLAGGED.
+- Demographic parity difference: 0.070476.
+- Equal-opportunity difference: 0.170324.
+- Human oversight upper threshold: 0.41.
+- Confirmation messages per 1000 orders: 145.484950.
+- Human support calls per 1000 orders: 16.304348.
+- Illustrative operating cost per 1000: INR 698.578595.
+- Part B error cost per 1000: INR 5336.538462.
+
+### Documentation
+
+- docs/model_card_eta.md
+- docs/model_card_cancel_risk.md
+- docs/decisions.md
+
+Seven engineering decision records and a
+qualitative risk register are documented.
+
+### Limitations
+
+Fairness mitigation has not been implemented.
+
+Intervention costs are illustrative assumptions.
+
+Intervention effectiveness has not been validated.
+
+Synthetic evaluation cannot establish real-world
+fairness or production readiness.
+
+All evaluation scripts completed successfully,
+but the fairness screening threshold was not met.
+
+<!-- PART_E_RESPONSIBLE_AI_END -->
