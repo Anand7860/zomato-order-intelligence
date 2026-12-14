@@ -383,3 +383,288 @@ when its required resources were unavailable.
 
 Deployment scope: local Docker deployment.
 Public cloud deployment was not performed.
+
+<!-- PART_E_GATES_START -->
+
+## Part E - Task 3: Automated Release Gates
+
+Verification date: 2026-12-14
+
+### Normal Release Validation
+
+Command:
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py
+```
+
+Actual output:
+
+```text
+=================================================================
+ZOMATO AUTOMATED RELEASE GATES
+=================================================================
+Training records: 9568
+Testing records: 2392
+Cancellation threshold: 0.11
+
+MODE: NORMAL RELEASE VALIDATION
+
+=================================================================
+GATE 1: DATA QUALITY
+=================================================================
+[PASS] Dataset columns: 17 (expected 17)
+[PASS] Raw feature count: 11 (expected 11)
+[PASS] Missing required columns: []
+[PASS] Engineered features: 18 (expected 18)
+[PASS] Binary target values: [np.int64(0), np.int64(1)]
+[PASS] Minority-class share: 6.5426% (minimum 5.00%)
+[PASS] Constant raw features: []
+[PASS] ETA engineered shape: (9568, 18)
+[PASS] ETA encoded shape: (9568, 25)
+[PASS] ETA missing values after imputation: 0
+[PASS] ETA transformed values are finite
+[PASS] ETA constant encoded feature indices: []
+[PASS] Cancellation engineered shape: (9568, 18)
+[PASS] Cancellation encoded shape: (9568, 25)
+[PASS] Cancellation missing values after imputation: 0
+[PASS] Cancellation transformed values are finite
+[PASS] Cancellation constant encoded feature indices: []
+
+DATA QUALITY GATE: PASS
+
+=================================================================
+GATE 2: MODEL PERFORMANCE
+=================================================================
+[PASS] ETA predictions and targets are finite and correctly shaped
+[PASS] Cancellation probabilities contain no NaN and are within [0, 1]
+[PASS] Test cancellation target contains both classes
+
+Baseline test RMSE: 14.749624
+ETA test RMSE:      4.919966
+[PASS] ETA RMSE improvement: 66.6434% (minimum 30%)
+
+Test positive rate: 0.065635
+Cancellation PR-AUC (AP): 0.339363
+Required PR-AUC: 0.131271
+[PASS] Cancellation PR-AUC is at least twice the positive rate
+
+MODEL PERFORMANCE GATE: PASS
+
+=================================================================
+GATE 3: PREDICTION OUTPUT
+=================================================================
+[PASS] All ETA predictions are finite and positive
+Minimum ETA: 19.004776
+Maximum ETA: 139.267393
+[PASS] Cancellation labels: [0, 1]
+Flagged orders: 387
+Total predictions: 2392
+
+PREDICTION OUTPUT GATE: PASS
+
+=================================================================
+FINAL RELEASE DECISION
+=================================================================
+Data quality gate: PASS
+Model performance gate: PASS
+Prediction output gate: PASS
+
+RELEASE STATUS: APPROVED
+Exit code: 0
+```
+
+Observed process exit code: 0
+
+Result: PASS - expected behaviour verified.
+
+### Deliberate Constant Feature Failure
+
+Command:
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py --simulate-failure
+```
+
+Actual output:
+
+```text
+=================================================================
+ZOMATO AUTOMATED RELEASE GATES
+=================================================================
+Training records: 9568
+Testing records: 2392
+Cancellation threshold: 0.11
+
+MODE: DELIBERATE FAILURE TEST
+Setting items = 1 for every training row.
+
+=================================================================
+GATE 1: DATA QUALITY
+=================================================================
+[PASS] Dataset columns: 17 (expected 17)
+[PASS] Raw feature count: 11 (expected 11)
+[PASS] Missing required columns: []
+[PASS] Engineered features: 18 (expected 18)
+[PASS] Binary target values: [np.int64(0), np.int64(1)]
+[PASS] Minority-class share: 6.5426% (minimum 5.00%)
+[FAIL] Constant raw features: ['items']
+[PASS] ETA engineered shape: (9568, 18)
+[PASS] ETA encoded shape: (9568, 25)
+[PASS] ETA missing values after imputation: 0
+[PASS] ETA transformed values are finite
+[FAIL] ETA constant encoded feature indices: [0]
+[PASS] Cancellation engineered shape: (9568, 18)
+[PASS] Cancellation encoded shape: (9568, 25)
+[PASS] Cancellation missing values after imputation: 0
+[PASS] Cancellation transformed values are finite
+[FAIL] Cancellation constant encoded feature indices: [0]
+
+DATA QUALITY GATE: FAIL
+
+=================================================================
+GATE 2: MODEL PERFORMANCE
+=================================================================
+[PASS] ETA predictions and targets are finite and correctly shaped
+[PASS] Cancellation probabilities contain no NaN and are within [0, 1]
+[PASS] Test cancellation target contains both classes
+
+Baseline test RMSE: 14.749624
+ETA test RMSE:      4.919966
+[PASS] ETA RMSE improvement: 66.6434% (minimum 30%)
+
+Test positive rate: 0.065635
+Cancellation PR-AUC (AP): 0.339363
+Required PR-AUC: 0.131271
+[PASS] Cancellation PR-AUC is at least twice the positive rate
+
+MODEL PERFORMANCE GATE: PASS
+
+=================================================================
+GATE 3: PREDICTION OUTPUT
+=================================================================
+[PASS] All ETA predictions are finite and positive
+Minimum ETA: 19.004776
+Maximum ETA: 139.267393
+[PASS] Cancellation labels: [0, 1]
+Flagged orders: 387
+Total predictions: 2392
+
+PREDICTION OUTPUT GATE: PASS
+
+=================================================================
+FINAL RELEASE DECISION
+=================================================================
+Data quality gate: FAIL
+Model performance gate: PASS
+Prediction output gate: PASS
+
+RELEASE STATUS: BLOCKED
+Exit code: 1
+```
+
+Observed process exit code: 1
+
+Result: PASS - expected behaviour verified.
+
+### Configurable Minority Threshold Failure
+
+Command:
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py --min-minority-share 0.10
+```
+
+Actual output:
+
+```text
+=================================================================
+ZOMATO AUTOMATED RELEASE GATES
+=================================================================
+Training records: 9568
+Testing records: 2392
+Cancellation threshold: 0.11
+
+MODE: NORMAL RELEASE VALIDATION
+
+=================================================================
+GATE 1: DATA QUALITY
+=================================================================
+[PASS] Dataset columns: 17 (expected 17)
+[PASS] Raw feature count: 11 (expected 11)
+[PASS] Missing required columns: []
+[PASS] Engineered features: 18 (expected 18)
+[PASS] Binary target values: [np.int64(0), np.int64(1)]
+[FAIL] Minority-class share: 6.5426% (minimum 10.00%)
+[PASS] Constant raw features: []
+[PASS] ETA engineered shape: (9568, 18)
+[PASS] ETA encoded shape: (9568, 25)
+[PASS] ETA missing values after imputation: 0
+[PASS] ETA transformed values are finite
+[PASS] ETA constant encoded feature indices: []
+[PASS] Cancellation engineered shape: (9568, 18)
+[PASS] Cancellation encoded shape: (9568, 25)
+[PASS] Cancellation missing values after imputation: 0
+[PASS] Cancellation transformed values are finite
+[PASS] Cancellation constant encoded feature indices: []
+
+DATA QUALITY GATE: FAIL
+
+=================================================================
+GATE 2: MODEL PERFORMANCE
+=================================================================
+[PASS] ETA predictions and targets are finite and correctly shaped
+[PASS] Cancellation probabilities contain no NaN and are within [0, 1]
+[PASS] Test cancellation target contains both classes
+
+Baseline test RMSE: 14.749624
+ETA test RMSE:      4.919966
+[PASS] ETA RMSE improvement: 66.6434% (minimum 30%)
+
+Test positive rate: 0.065635
+Cancellation PR-AUC (AP): 0.339363
+Required PR-AUC: 0.131271
+[PASS] Cancellation PR-AUC is at least twice the positive rate
+
+MODEL PERFORMANCE GATE: PASS
+
+=================================================================
+GATE 3: PREDICTION OUTPUT
+=================================================================
+[PASS] All ETA predictions are finite and positive
+Minimum ETA: 19.004776
+Maximum ETA: 139.267393
+[PASS] Cancellation labels: [0, 1]
+Flagged orders: 387
+Total predictions: 2392
+
+PREDICTION OUTPUT GATE: PASS
+
+=================================================================
+FINAL RELEASE DECISION
+=================================================================
+Data quality gate: FAIL
+Model performance gate: PASS
+Prediction output gate: PASS
+
+RELEASE STATUS: BLOCKED
+Exit code: 1
+```
+
+Observed process exit code: 1
+
+Result: PASS - expected behaviour verified.
+
+### Conclusion
+
+All three release validation scenarios behaved as expected.
+The normal release was approved with exit code 0.
+Both deliberate failure scenarios blocked the release
+with exit code 1.
+
+The constant feature test modified only an in-memory
+copy of the training dataset.
+
+The original datasets and saved models were not modified.
+
+<!-- PART_E_GATES_END -->

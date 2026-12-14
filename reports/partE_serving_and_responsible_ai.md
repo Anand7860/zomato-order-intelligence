@@ -138,3 +138,109 @@ The deployment was verified locally rather than on a
 public cloud platform.
 
 Detailed evidence is recorded in docs/verification_log.md.
+
+
+## Task 3 - Automated Release Gates
+
+### Objective
+
+Prevent invalid datasets, underperforming models and
+invalid predictions from being released into production.
+
+### Implementation
+
+File: mlops/pipeline_gates.py
+
+The release pipeline implements three independent gates:
+
+1. Data quality gate
+2. Model performance gate
+3. Prediction output gate
+
+A release is approved only when all three gates pass.
+Any failed gate returns a non-zero process exit code.
+
+### Data Quality Gate
+
+The gate validates:
+
+- Dataset column count: 17
+- Raw input feature count: 11
+- Engineered feature count: 18
+- Encoded feature count: 25 per production pipeline
+- No missing values after preprocessing
+- Finite transformed feature values
+- Binary cancellation target
+- No constant raw or encoded features
+- Minimum minority-class share: 5%
+
+The minority-class threshold is configurable through
+the --min-minority-share command-line argument.
+
+The default threshold should only be relaxed for
+naturally rare events after reviewing the available
+positive examples and documenting the justification.
+
+### Model Performance Gate
+
+| Metric | Required | Actual | Result |
+|---|---|---|---|
+| ETA RMSE improvement | >= 30% | 66.6434% | PASS |
+| Cancellation PR-AUC | >= 0.131271 | 0.339363 | PASS |
+| Finite probabilities | Required | Verified | PASS |
+| Probability range | 0 to 1 | Verified | PASS |
+
+The ETA baseline uses the mean delivery time calculated
+from the training dataset.
+
+PR-AUC is measured using average precision, consistent
+with the earlier classification evaluation.
+
+### Prediction Output Gate
+
+- Minimum predicted ETA: 19.004776 minutes
+- Maximum predicted ETA: 139.267393 minutes
+- Cancellation labels: 0 and 1
+- Saved cancellation threshold: 0.11
+- Total test predictions: 2392
+- Flagged orders: 387
+
+All prediction output checks passed.
+
+### Release Validation Results
+
+| Scenario | Data gate | Model gate | Output gate | Exit code |
+|---|---|---|---|---|
+| Normal release | PASS | PASS | PASS | 0 |
+| Constant feature | FAIL | PASS | PASS | 1 |
+| 10% minority threshold | FAIL | PASS | PASS | 1 |
+
+The deliberate constant feature test assigned items = 1
+to every row of an in-memory training dataset copy.
+
+Both production preprocessing pipelines detected the
+constant encoded feature at index 0.
+
+The configurable threshold test correctly blocked the
+release because the actual minority-class share of
+6.5426% was below the configured minimum of 10%.
+
+### Limitations
+
+The feature counts are fixed to the current production
+schema and must be reviewed when the schema changes.
+
+The release gates evaluate the existing synthetic
+held-out dataset. Passing these gates does not guarantee
+performance on future real-world data.
+
+The gates are executable locally but have not been
+integrated into an automated CI/CD service.
+
+### Conclusion
+
+All three validation scenarios produced the expected
+release decisions and process exit codes.
+
+Detailed execution evidence is recorded in
+docs/verification_log.md.

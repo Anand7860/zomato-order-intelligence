@@ -634,3 +634,44 @@ models or the Chroma vector store. Full support assistant
 functionality requires those resources.
 
 See docs/verification_log.md for detailed evidence.
+
+
+## Automated Release Gates
+
+The project includes automated data quality, model
+performance and prediction output validation.
+
+### Normal release validation
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py
+```
+
+Expected exit code: 0
+
+### Deliberate failure validation
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py --simulate-failure
+```
+
+Expected exit code: 1
+
+### Configurable minority-class threshold
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py --min-minority-share 0.10
+```
+
+Expected exit code for the current dataset: 1
+
+### Verified Results
+
+- Normal release: APPROVED
+- Constant feature release: BLOCKED
+- Minority threshold violation: BLOCKED
+- ETA RMSE improvement: 66.6434%
+- Cancellation PR-AUC: 0.339363
+- All three validation scenarios passed.
+
+See docs/verification_log.md for execution evidence.
