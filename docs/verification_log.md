@@ -1026,3 +1026,148 @@ The observed flag rate is not the actual
 cancellation rate.
 
 <!-- PART_E_MONITORING_END -->
+
+<!-- PART_E_DRIFT_START -->
+
+## Part E - Task 5: Drift Detection
+
+Verification date: 2026-12-14
+
+### Reproduction command
+
+```bash
+PYTHONPATH=. python mlops/drift.py
+```
+
+### Actual execution output
+
+```text
+ZOMATO DATA DRIFT DETECTION
+======================================================================
+Reference dataset: (9568, 17)
+Test dataset: (2392, 17)
+
+DATA VALIDATION: PASSED
+
+REFERENCE WEATHER DISTRIBUTION
+weather
+clear         6566
+rain          2053
+heavy_rain     756
+missing        193
+Name: count, dtype: int64
+
+ORIGINAL TEST WEATHER DISTRIBUTION
+weather
+clear         1670
+rain           492
+heavy_rain     184
+missing         46
+Name: count, dtype: int64
+
+SHIFT SIMULATION
+Distance increase: 4 km
+Original heavy rain: 184
+Relabelled rows: 414
+Shifted heavy rain: 598
+Shifted heavy rain share: 0.25
+
+ORIGINAL DATA PRESERVATION: PASSED
+
+SHIFTED WEATHER DISTRIBUTION
+weather
+clear         1353
+rain           400
+heavy_rain     598
+missing         41
+Name: count, dtype: int64
+
+TABLE 1: TRAIN VS ORIGINAL TEST
+======================================================================
+        feature  bins  ks_statistic  ks_pvalue         psi drift_status
+          items     6    0.00804766    0.99962 0.000743792     no drift
+order_value_inr    10     0.0132734   0.886114  0.00167648     no drift
+    distance_km    10     0.0141768   0.847073  0.00308518     no drift
+  prep_time_min    10     0.0143605   0.832381  0.00297127     no drift
+     rider_load     5    0.00476866          1 0.000899002     no drift
+     promo_used     1    0.00804766    0.99962           0     no drift
+        weather     4           NaN        NaN 0.000681698     no drift
+
+TABLE 2: TRAIN VS SHIFTED TEST
+======================================================================
+        feature  bins  ks_statistic    ks_pvalue         psi      drift_status
+          items     6    0.00804766      0.99962 0.000743792          no drift
+order_value_inr    10     0.0132734     0.886114  0.00167648          no drift
+    distance_km    10      0.617845 3.40905e-321     4.89453 significant drift
+  prep_time_min    10     0.0143605     0.832381  0.00297127          no drift
+     rider_load     5    0.00476866            1 0.000899002          no drift
+     promo_used     1    0.00804766      0.99962           0          no drift
+        weather     4           NaN          NaN    0.232559 significant drift
+
+TABLE 3: WEATHER CATEGORY DISTRIBUTIONS
+  category  reference_count  normal_test_count  shifted_test_count  reference_share  normal_test_share  shifted_test_share
+     clear             6566               1670                1353         0.686246           0.698161            0.565635
+      rain             2053                492                 400         0.214569           0.205686            0.167224
+heavy_rain              756                184                 598         0.079013           0.076923            0.250000
+   missing              193                 46                  41         0.020171           0.019231            0.017140
+
+ACCEPTANCE CRITERIA
+All seven inputs monitored: PASS
+Unshifted PSI values <= 0.2: PASS
+Shifted distance PSI > 0.2: PASS
+Promo single-bin PSI: PASS
+Weather missing category: PASS
+Original dataset unchanged: PASS
+
+RETRAINING RULE
+Investigate significant PSI drift above 0.2 and initiate retraining if it persists for three consecutive daily monitoring windows or is accompanied by degraded model performance.
+Promote a retrained model only after it passes data, model, output and fairness validation against the current production model.
+
+REPORTS SAVED
+reports/drift_normal.csv
+reports/drift_shifted.csv
+reports/drift_weather_distribution.csv
+
+ALL DRIFT DETECTION CHECKS PASSED
+```
+
+### Verified findings
+
+- All seven inputs were monitored.
+- No significant drift was found in the normal test set.
+- Normal distance PSI: 0.003085.
+- Shifted distance PSI: 4.894525.
+- Normal weather PSI: 0.000682.
+- Shifted weather PSI: 0.232559.
+- Shifted distance KS statistic: 0.617845.
+- Shifted distance KS p-value: 3.41e-321.
+- Heavy rain increased from 184 to 598 rows.
+- Exactly 414 weather rows were relabelled.
+- Shifted heavy rain represents 25% of test rows.
+- Five missing-weather rows were relabelled.
+- Promo used collapsed to one bin with PSI 0.
+- Original training and testing datasets were preserved.
+
+### Retraining rule
+
+Investigate significant PSI drift above 0.2 and
+initiate retraining if it persists for three
+consecutive daily monitoring windows or is
+accompanied by degraded model performance.
+
+Promote a retrained model only after it passes
+data, model, output and fairness validation
+against the current production model.
+
+### Limitations
+
+The shifted dataset is synthetic and does not
+establish actual production drift.
+
+PSI measures distribution changes rather than
+direct model performance degradation.
+
+The single-bin PSI convention for promo_used
+cannot detect changes in its binary proportions.
+
+<!-- PART_E_DRIFT_END -->

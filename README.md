@@ -723,3 +723,43 @@ requests with synthetic data.
 
 See docs/verification_log.md for detailed test
 results and 20 actual JSON log samples.
+
+## Data Drift Detection
+
+The drift detection module monitors six numeric
+inputs using KS tests and PSI, and weather using
+categorical PSI.
+
+### Reproduction command
+
+```bash
+PYTHONPATH=. python mlops/drift.py
+```
+
+### Verified Results
+
+| Comparison | Distance PSI | Weather PSI |
+|---|---:|---:|
+| Normal test | 0.003085 | 0.000682 |
+| Shifted test | 4.894525 | 0.232559 |
+
+The normal dataset showed no significant drift.
+
+The shifted dataset increased distance by 4 km
+and heavy rain from 184 to 598 rows (25%).
+
+Both deliberately shifted features were detected
+as significantly drifted.
+
+Expected successful execution message:
+
+ALL DRIFT DETECTION CHECKS PASSED
+
+Detailed results are available in:
+
+- reports/drift_normal.csv
+- reports/drift_shifted.csv
+- reports/drift_weather_distribution.csv
+- reports/partE_serving_and_responsible_ai.md
+- docs/verification_log.md
+

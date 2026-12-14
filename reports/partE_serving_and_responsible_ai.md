@@ -385,3 +385,142 @@ All 200 simulated requests produced the expected
 results. Structured logging, counters, rolling
 metrics, privacy checks and latency percentile
 validation passed successfully.
+
+## Task 5 - Data Drift Detection
+
+### Objective
+
+Detect changes in incoming feature distributions
+that may affect production model reliability.
+
+### Implementation
+
+- Module: mlops/drift.py
+- Reference: data/train.csv (9568 rows)
+- Evaluation: data/test.csv (2392 rows)
+- Random seed: 42
+
+Six numeric inputs are monitored using the
+two-sample Kolmogorov-Smirnov test and Population
+Stability Index (PSI).
+
+Weather is monitored using categorical PSI.
+
+### Methodology
+
+Numeric PSI uses ten reference quantile bins.
+Duplicate quantile edges are removed and actual
+bin counts are reported.
+
+Outer boundaries are extended to negative and
+positive infinity to capture out-of-range values.
+
+Empty bin proportions are replaced with 0.0001.
+
+Missing numeric values are excluded. Missing
+weather values form a separate category.
+
+Drift classifications:
+
+- PSI below 0.1: no drift
+- PSI from 0.1 to 0.2: monitor
+- PSI above 0.2: significant drift
+
+All seven monitored inputs are model features.
+
+### Normal Test Dataset Results
+
+| Feature | Bins | KS statistic | KS p-value | PSI | Status |
+|---|---:|---:|---:|---:|---|
+| items | 6 | 0.008048 | 0.999620 | 0.000744 | No drift |
+| order_value_inr | 10 | 0.013273 | 0.886114 | 0.001676 | No drift |
+| distance_km | 10 | 0.014177 | 0.847073 | 0.003085 | No drift |
+| prep_time_min | 10 | 0.014361 | 0.832381 | 0.002971 | No drift |
+| rider_load | 5 | 0.004769 | 1.000000 | 0.000899 | No drift |
+| promo_used | 1 | 0.008048 | 0.999620 | 0.000000 | No drift |
+| weather | 4 | N/A | N/A | 0.000682 | No drift |
+
+No significant drift was detected in the normal
+held-out dataset.
+
+### Shifted Dataset Simulation
+
+A deep copy of the test dataset was created.
+
+Distance was increased by 4 km for every
+non-missing distance observation.
+
+Using random seed 42, exactly 414 non-heavy-rain
+rows were relabelled as heavy_rain.
+
+The original datasets were not modified.
+
+### Shifted Test Dataset Results
+
+| Feature | Bins | KS statistic | KS p-value | PSI | Status |
+|---|---:|---:|---:|---:|---|
+| items | 6 | 0.008048 | 0.999620 | 0.000744 | No drift |
+| order_value_inr | 10 | 0.013273 | 0.886114 | 0.001676 | No drift |
+| distance_km | 10 | 0.617845 | 3.41e-321 | 4.894525 | Significant drift |
+| prep_time_min | 10 | 0.014361 | 0.832381 | 0.002971 | No drift |
+| rider_load | 5 | 0.004769 | 1.000000 | 0.000899 | No drift |
+| promo_used | 1 | 0.008048 | 0.999620 | 0.000000 | No drift |
+| weather | 4 | N/A | N/A | 0.232559 | Significant drift |
+
+Both deliberately shifted inputs were detected
+as significantly drifted.
+
+The other five features retained their original
+PSI and KS results.
+
+### Weather Distribution
+
+| Category | Reference | Normal test | Shifted test |
+|---|---:|---:|---:|
+| clear | 6566 | 1670 | 1353 |
+| rain | 2053 | 492 | 400 |
+| heavy_rain | 756 | 184 | 598 |
+| missing | 193 | 46 | 41 |
+| Total | 9568 | 2392 | 2392 |
+
+Heavy rain increased from 7.69% to exactly 25%.
+
+Five missing-weather rows were included in the
+random relabelling procedure.
+
+### Retraining Rule
+
+Investigate significant PSI drift above 0.2 and
+initiate retraining if it persists for three
+consecutive daily monitoring windows or is
+accompanied by degraded model performance.
+
+Promote a retrained model only after it passes
+data, model, output and fairness validation
+against the current production model.
+
+### Generated Artifacts
+
+- reports/drift_normal.csv
+- reports/drift_shifted.csv
+- reports/drift_weather_distribution.csv
+
+### Limitations
+
+- Drift was simulated using synthetic data.
+- Input drift does not necessarily establish
+  concept drift or reduced predictive accuracy.
+- PSI is sensitive to binning and smoothing.
+- Single-bin PSI cannot detect changes in the
+  proportion of binary promo_used values.
+- Automatic production retraining is not implemented.
+
+### Conclusion
+
+The monitoring system detected both deliberately
+shifted features while reporting no significant
+drift in the normal dataset.
+
+The statistical drift detection acceptance
+criteria were satisfied.
+
