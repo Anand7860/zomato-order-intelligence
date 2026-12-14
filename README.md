@@ -21,6 +21,90 @@ behaviour and provide AI-powered customer support.
 | E | Deployment, MLOps and Responsible AI | 16 |
 | Total | | 100 |
 
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Synthetic Data] --> B[Data Cleaning and Statistical Audit]
+    B --> C[Shared Feature Engineering]
+    C --> D[ETA Regression]
+    C --> E[Cancellation Classification]
+    E --> F[PyTorch Challenger]
+    B --> G[Customer Intelligence]
+    H[Support Tickets] --> I[Local LLM Triage]
+    J[Policy Documents] --> K[ChromaDB Retrieval]
+    K --> L[Grounded RAG]
+    L --> M[Safety Guardrails]
+    D --> N[FastAPI]
+    E --> N
+    M --> N
+    N --> O[Docker Deployment]
+    N --> P[Monitoring and Logging]
+    B --> Q[Drift and Fairness Evaluation]
+    Q --> R[Human Oversight]
+```
+
+## Key Project Results
+
+| Module | Metric | Result |
+|---|---|---:|
+| Data foundation | Cleaned orders | 11,960 |
+| Data foundation | Training orders | 9,568 |
+| Data foundation | Testing orders | 2,392 |
+| ETA regression | Selected model | Lasso |
+| ETA regression | Test RMSE | 4.919966 minutes |
+| ETA regression | Test MAE | 3.534684 minutes |
+| ETA regression | Test R2 | 0.888725 |
+| ETA regression | Baseline RMSE improvement | 66.64% |
+| Cancellation | Selected model | Logistic Regression |
+| Cancellation | Test PR-AUC | 0.339363 |
+| Cancellation | Test ROC-AUC | 0.811023 |
+| Cancellation | Selected threshold | 0.11 |
+| Cancellation | Error cost per 1000 orders | INR 5336.54 |
+| PyTorch challenger | Test PR-AUC | 0.304347 |
+| Customer segmentation | Selected clusters | 3 |
+| PCA | First two components variance | 93.87% |
+| Anomaly detection | Z-score F1 | 1.0000 |
+| Recommendation | RMSE improvement | 14.44% |
+| Ticket triage | Few-shot accuracy | 96% |
+| Retrieval | Reranked Hit@3 | 87.50% |
+| RAG | Scope decision accuracy | 83.33% |
+| RAG | Out-of-scope refusal rate | 50% |
+| Injection detection | Combined recall | 100% |
+| Injection detection | Combined false-positive rate | 60% |
+| Assistant evaluation | Mean judge score | 3.5625/5 |
+| API | Maximum prediction parity error | 0.0 |
+| Monitoring | Simulated requests | 200 |
+| Monitoring | P95 latency | 5.241 ms |
+| Drift | Shifted distance PSI | 4.894525 |
+| Fairness | Selection ratio | 0.654206 - FLAGGED |
+| Docker | CPU prediction serving | Verified |
+
+All results are based on synthetic data and controlled
+local evaluation. They do not represent actual Zomato
+operational performance.
+
+## Repository Structure
+
+```text
+zomato-order-intelligence/
+├── app/             FastAPI, LLM, retrieval and RAG
+├── data/            Synthetic datasets and generator
+├── docs/            Model cards, decisions and evidence
+├── experiments/     Experiment tracking
+├── guardrails/      Input security and output filtering
+├── mlops/           Monitoring, drift and responsible AI
+├── models/          Saved production and challenger models
+├── prompts/         LLM prompt templates
+├── reports/         Evaluation results and Markdown reports
+├── scripts/         Training and evaluation scripts
+├── src/             Reusable cleaning and feature engineering
+├── tests/           Independent verification scripts
+├── Dockerfile
+├── requirements.txt
+└── README.md
+```
+
 ## Technology Stack
 
 - Python 3.12
@@ -42,7 +126,7 @@ python -m pip install -r requirements.txt
 
 ## Project Status
 
-Development in progress.
+Parts A–E implemented and locally verified. Educational capstone prototype using synthetic data.
 
 ## Author
 
@@ -51,6 +135,165 @@ Anand Mukharjee
 
 
 
+
+## Complete Reproduction Workflow
+
+Run all commands from the repository root using
+Python 3.12 in an isolated environment.
+
+The original development environment used Conda
+on macOS ARM64. A Python virtual environment is
+also supported subject to dependency availability.
+
+The repository includes generated datasets, saved
+models and evaluation reports. Full reproduction
+may overwrite these artifacts.
+
+Use a separate clone for full retraining if the
+submitted evaluation evidence must be preserved.
+
+### Environment setup
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+PYTHONPATH=. python tests/check_environment.py
+```
+
+Expected result: installed dependencies and environment
+verification without unresolved package conflicts.
+
+### Part A: Data foundation
+
+| Command | Expected result |
+|---|---|
+| `PYTHONPATH=. python data/generate_data.py` | Reproducible synthetic datasets |
+| `PYTHONPATH=. python scripts/data_inspection.py` | Dataset inspection |
+| `PYTHONPATH=. python scripts/orders_inspection.py` | Order-level inspection |
+| `PYTHONPATH=. python scripts/partA_clean_and_audit.py` | Cleaned train and test datasets |
+| `PYTHONPATH=. python scripts/partA_statistics.py` | Statistical audit and hypothesis tests |
+
+### Part B: Predictive modelling
+
+| Command | Expected result |
+|---|---|
+| `PYTHONPATH=. python scripts/partB_eta_regression.py` | ETA training and evaluation artifacts |
+| `PYTHONPATH=. python scripts/check_eta_model.py` | Saved ETA model verification |
+| `PYTHONPATH=. python scripts/partB_cancel_risk.py` | Cancellation training and evaluation artifacts |
+| `PYTHONPATH=. python scripts/check_cancel_model.py` | Saved cancellation model verification |
+| `PYTHONPATH=. python scripts/partB_neural_challenger.py` | Neural checkpoint and comparison reports |
+| `PYTHONPATH=. python scripts/check_neural_model.py` | Saved neural model verification |
+
+### Part C: Customer intelligence
+
+| Command | Expected result |
+|---|---|
+| `PYTHONPATH=. python scripts/partC_segmentation.py` | Customer clusters and PCA |
+| `PYTHONPATH=. python scripts/partC_anomaly_detection.py` | Anomaly model comparison |
+| `PYTHONPATH=. python scripts/partC_recommendation.py` | Recommendation evaluation |
+| `PYTHONPATH=. python scripts/check_customer_intelligence.py` | Customer intelligence verification |
+
+### Part D: AI support assistant
+
+| Command | Expected result |
+|---|---|
+| `PYTHONPATH=. python scripts/partD_environment_check.py` | Local AI environment verification |
+| `PYTHONPATH=. python scripts/partD_ticket_triage.py` | Zero-shot and few-shot evaluation |
+| `PYTHONPATH=. python scripts/partD_build_index.py` | Persistent ChromaDB index |
+| `PYTHONPATH=. python scripts/partD_retrieval_evaluation.py` | Four-strategy retrieval comparison |
+| `PYTHONPATH=. python scripts/partD_rag_evaluation.py` | RAG answers and threshold evaluation |
+| `PYTHONPATH=. python scripts/partD_guardrail_evaluation.py` | Security and privacy evaluation |
+| `PYTHONPATH=. python scripts/partD_judge_evaluation.py` | Five-dimensional answer evaluation |
+| `PYTHONPATH=. python scripts/partD_human_agreement.py` | Human and judge agreement analysis |
+
+Preserve the submitted manual scores in
+`reports/judge_human_scores.csv` before rerunning
+judge evaluation. If regenerated answers differ,
+they require fresh human evaluation rather than
+automatic reuse of the original human scores.
+
+### Part E: Serving and MLOps
+
+| Command | Expected result |
+|---|---|
+| `PYTHONPATH=. python tests/api_checks.py` | API verification and prediction parity |
+| `PYTHONPATH=. python mlops/pipeline_gates.py` | Release APPROVED, exit 0 |
+| `PYTHONPATH=. python mlops/pipeline_gates.py --simulate-failure` | Release BLOCKED, exit 1 |
+| `PYTHONPATH=. python mlops/pipeline_gates.py --min-minority-share 0.10` | Release BLOCKED, exit 1 |
+| `PYTHONPATH=. python tests/monitoring_checks.py` | 200-request monitoring verification |
+| `PYTHONPATH=. python mlops/drift.py` | Normal and shifted drift reports |
+| `PYTHONPATH=. python mlops/responsible_ai.py` | Geographic fairness evaluation |
+| `PYTHONPATH=. python mlops/privacy_audit.py` | Field-level privacy classification |
+| `PYTHONPATH=. python mlops/human_oversight.py` | Intervention policy evaluation |
+
+The two deliberately failing release-gate commands
+are expected to return nonzero exit codes.
+
+### Consolidated Part E verification
+
+Run all nine Part E verification scenarios:
+
+```bash
+PYTHONPATH=. python scripts/partE_verification.py
+```
+
+Expected successful completion message:
+
+    ALL PART E VERIFICATION CHECKS PASSED
+
+This workflow does not retrain models but may regenerate
+evaluation reports. The individual checks were verified
+during development.
+
+### Start the local API
+
+```bash
+PYTHONPATH=. python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Expected result: FastAPI starts and loads both saved
+production pipelines.
+
+Swagger UI: http://127.0.0.1:8000/docs
+
+### Docker reproduction
+
+```bash
+docker build -t zomato-order-intelligence:v2 .
+
+docker run -d --rm --name zomato-api-final   -p 127.0.0.1:8000:8000   -e HF_HUB_OFFLINE=1   -e TRANSFORMERS_OFFLINE=1   zomato-order-intelligence:v2
+
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/info
+curl http://127.0.0.1:8000/metrics
+
+docker stop zomato-api-final
+```
+
+Stop the local Uvicorn server before starting Docker
+to avoid a port conflict.
+
+Expected result: healthy CPU-based container with
+saved prediction models and runtime monitoring.
+
+Full RAG generation inside the container has not
+been verified. The container does not bundle the
+downloaded language models or persistent vector store.
+
+### Free-path implementation choices
+
+- Local LLM: Qwen/Qwen2.5-0.5B-Instruct
+- Embeddings: sentence-transformers/all-MiniLM-L6-v2
+- Reranker: cross-encoder/ms-marco-MiniLM-L6-v2
+- Vector database: local ChromaDB
+- Final judge: deterministic lexical and rule-based stub
+- Deployment: local FastAPI and CPU Docker
+- Paid API keys: not required
+
+Initial model downloads require internet access.
+Subsequent local execution can reuse cached models.
 
 ## Data Dictionary
 
@@ -163,6 +406,52 @@ Part A completed.
 
 
 
+## Part B — Stage 1: Delivery-Time Regression
+
+The ETA model estimates delivery duration in minutes
+using shared feature engineering and preprocessing.
+
+Evaluated approaches include mean baseline, Linear
+Regression, KNN, Ridge, Lasso, ElasticNet, Random
+Forest and XGBoost.
+
+Lasso was selected using cross-validation performance.
+
+| Metric | Result |
+|---|---:|
+| Selected alpha | 0.005179474679231213 |
+| Mean CV RMSE | 4.791172 |
+| Validation RMSE | 4.780213 |
+| Baseline test RMSE | 14.749624 |
+| Final test RMSE | 4.919966 |
+| Final test MAE | 3.534684 |
+| Test R2 | 0.888725 |
+| Test RMSE improvement | 66.64% |
+
+### Reproduction commands
+
+```bash
+PYTHONPATH=. python scripts/partB_eta_regression.py
+PYTHONPATH=. python scripts/check_eta_model.py
+```
+
+The training script evaluates regression models and
+saves the selected pipeline. The verification script
+checks the saved model without retraining.
+
+### Generated artifacts
+
+- `models/eta_pipeline.joblib`
+- `reports/eta_evaluation.json`
+- `reports/eta_city_metrics.csv`
+- `reports/eta_distance_metrics.csv`
+- `experiments/experiment_log.csv`
+- `reports/partB_eta_model.md`
+
+Missing distance information is associated with
+substantially higher prediction error and requires
+further investigation.
+
 ## Part B — Cancellation Risk Classification
 
 ### Reproduction
@@ -268,6 +557,80 @@ The training script reproduces the neural network checkpoint, training history, 
 - `reports/neural_threshold_sweep.csv`
 - `reports/neural_model_comparison.csv`
 
+
+## Part C — Customer Intelligence
+
+### Customer Segmentation and PCA
+
+K-Means clustering identifies three customer segments.
+
+| Cluster | Customers |
+|---|---:|
+| 0 | 338 |
+| 1 | 842 |
+| 2 | 620 |
+| Total | 1800 |
+
+The first two principal components explain approximately
+93.87% of the variance. Three components are required
+to reach at least 95% explained variance.
+
+```bash
+PYTHONPATH=. python scripts/partC_segmentation.py
+```
+
+Expected result: cluster profiles, clustering metrics,
+PCA variance and projected centroids.
+
+### Anomaly Detection
+
+Z-score, IQR and Isolation Forest approaches are
+evaluated using synthetic injected anomaly labels.
+
+The Z-score method achieved an F1 score of 1.0 on
+the synthetic anomaly evaluation.
+
+```bash
+PYTHONPATH=. python scripts/partC_anomaly_detection.py
+```
+
+Expected result: anomaly comparison and contamination
+sensitivity reports.
+
+### Restaurant Recommendation
+
+The recommendation module evaluates collaborative
+filtering using synthetic user-restaurant ratings.
+
+| Metric | Result |
+|---|---:|
+| Rating matrix sparsity | 91.78% |
+| Baseline RMSE | 1.175105 |
+| Item-based RMSE | 1.005450 |
+| RMSE improvement | 14.44% |
+
+```bash
+PYTHONPATH=. python scripts/partC_recommendation.py
+PYTHONPATH=. python scripts/check_customer_intelligence.py
+```
+
+Expected result: recommendation metrics, predicted
+ratings, restaurant recommendations and independent
+customer intelligence verification.
+
+Detailed analysis:
+
+- `reports/partC_customer_intelligence.md`
+- `reports/customer_segment_profiles.csv`
+- `reports/customer_kmeans_metrics.csv`
+- `reports/customer_pca_variance.csv`
+- `reports/anomaly_model_comparison.csv`
+- `reports/anomaly_sensitivity.csv`
+- `reports/recommendation_metrics.csv`
+- `reports/restaurant_recommendations.csv`
+
+The results are specific to synthetic customer
+behaviour, injected anomalies and simulated ratings.
 
 ## Part D — AI Support Assistant
 
@@ -387,6 +750,55 @@ The persistent database is stored in `chroma_store/` and excluded from Git. It c
 Detailed results are available in `reports/partD_support_assistant.md`.
 
 The knowledge base contains 18 synthetic policies. Similarity scores are not calibrated probabilities of answer correctness. Retrieval effectiveness is evaluated separately in Task 3.
+
+### Task 3: Retrieval Strategy Evaluation
+
+Four retrieval strategies were evaluated using
+16 golden questions.
+
+| Strategy | Hit@1 | Hit@3 | MRR |
+|---|---:|---:|---:|
+| BM25 | 0.5000 | 0.7500 | 0.622396 |
+| Dense | 0.7500 | 0.8125 | 0.810417 |
+| Hybrid | 0.6250 | 0.8750 | 0.743924 |
+| Reranked | 0.8125 | 0.8750 | 0.861979 |
+
+The reranked strategy was selected based on Hit@3
+and the MRR tie-break criterion.
+
+```bash
+PYTHONPATH=. python scripts/partD_retrieval_evaluation.py
+```
+
+Expected result: retrieval metrics, ranked documents,
+timing results and retrieval failure analysis.
+
+### Task 4: Grounded RAG and Similarity Guardrail
+
+The RAG assistant uses retrieved policy documents
+as context for local language-model generation.
+
+The selected similarity threshold is 0.25.
+
+| Metric | Result |
+|---|---:|
+| Golden questions | 16 |
+| Out-of-scope questions | 8 |
+| Golden questions accepted | 16/16 |
+| Out-of-scope questions rejected | 4/8 |
+| Scope decision accuracy | 83.33% |
+| Generation calls avoided | 4 |
+
+```bash
+PYTHONPATH=. python scripts/partD_rag_evaluation.py
+```
+
+Expected result: threshold sweep, similarity scores,
+golden answers and out-of-scope evaluation reports.
+
+The similarity threshold was selected on the same
+small evaluation collection. Independent scope
+generalisation has not been established.
 
 #### End-to-end RAG generation results
 
@@ -566,6 +978,7 @@ Interactive Swagger documentation: `http://127.0.0.1:8000/docs`
 | GET | `/` | Welcome message |
 | GET | `/health` | Health check |
 | GET | `/info` | Model and feature metadata |
+| GET | `/metrics` | Runtime monitoring metrics |
 | POST | `/predict/eta` | Delivery ETA prediction |
 | POST | `/predict/cancel-risk` | Cancellation risk prediction |
 | POST | `/support/ask` | Guarded customer support assistant |
@@ -588,7 +1001,7 @@ The application uses synthetic data and is intended for educational demonstratio
 ### Build the image
 
 ```bash
-docker build -t zomato-order-intelligence:v1 .
+docker build -t zomato-order-intelligence:v2 .
 ```
 
 ### Run the container
@@ -599,7 +1012,7 @@ docker run --rm \
   -p 127.0.0.1:8000:8000 \
   -e HF_HUB_OFFLINE=1 \
   -e TRANSFORMERS_OFFLINE=1 \
-  zomato-order-intelligence:v1
+  zomato-order-intelligence:v2
 ```
 
 ### Verify the API
