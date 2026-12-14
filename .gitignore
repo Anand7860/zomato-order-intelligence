@@ -30,3 +30,6 @@ chroma_db/
 
 .vscode/
 chroma_store/
+
+# MLOps runtime prediction logs
+prediction_logs.jsonl

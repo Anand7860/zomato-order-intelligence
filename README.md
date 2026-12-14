@@ -581,3 +581,56 @@ Results: All six mandatory endpoints passed, both production models achieved exa
 Maximum observed prediction difference: 0.0, against the required tolerance of 1e-9.
 
 The application uses synthetic data and is intended for educational demonstration.
+
+
+## Docker Deployment
+
+### Build the image
+
+```bash
+docker build -t zomato-order-intelligence:v1 .
+```
+
+### Run the container
+
+```bash
+docker run --rm \
+  --name zomato-api \
+  -p 127.0.0.1:8000:8000 \
+  -e HF_HUB_OFFLINE=1 \
+  -e TRANSFORMERS_OFFLINE=1 \
+  zomato-order-intelligence:v1
+```
+
+### Verify the API
+
+```bash
+curl http://localhost:8000/health
+```
+
+Expected response:
+
+```json
+{"status":"ok"}
+```
+
+### API URLs
+
+- Homepage: http://localhost:8000
+- Swagger documentation: http://localhost:8000/docs
+- Health check: http://localhost:8000/health
+- Model information: http://localhost:8000/info
+
+### Docker Verification Results
+
+- Image disk usage: 3.24 GB
+- CPU-only PyTorch: 2.15.0+cpu
+- Dependency consistency: PASS
+- ETA and cancellation predictions: PASS
+- Support assistant: safe fallback verified
+
+The container does not bundle downloaded Hugging Face
+models or the Chroma vector store. Full support assistant
+functionality requires those resources.
+
+See docs/verification_log.md for detailed evidence.

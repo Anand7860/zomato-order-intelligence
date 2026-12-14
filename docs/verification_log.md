@@ -196,3 +196,190 @@ RAG and guardrail limitations documented in Part D.
 Fresh deployment environments require model downloads
 or a populated model cache.
 <!-- PART_E_API_END -->
+
+
+
+## Part E — Task 2: Docker Packaging Verification
+
+Verification date: 2026-12-14
+
+### Docker Environment
+
+- Docker version: 29.10.1
+- Docker Compose version: 5.8.1
+- Host: macOS Apple Silicon
+- Base image: python:3.12-slim
+- Image: zomato-order-intelligence:v1
+- Container: zomato-api
+- Image ID: e7119b9d6a90
+- Image disk usage: 3.24 GB
+- Image content size: 821 MB
+
+### Docker Build Command
+
+```bash
+docker build --progress=plain -t zomato-order-intelligence:v1 .
+```
+
+Result: Docker image built successfully.
+
+### Docker Run Command
+
+```bash
+docker run --rm \
+  --name zomato-api \
+  -p 127.0.0.1:8000:8000 \
+  -e HF_HUB_OFFLINE=1 \
+  -e TRANSFORMERS_OFFLINE=1 \
+  zomato-order-intelligence:v1
+```
+
+Result: Container running successfully on port 8000.
+
+### Health Endpoint
+
+```bash
+curl http://localhost:8000/health
+```
+
+Actual output:
+
+```json
+{"status":"ok"}
+```
+
+### CPU-Only PyTorch Verification
+
+Actual output:
+
+```text
+PyTorch: 2.15.0+cpu
+CUDA build: None
+CUDA available: False
+```
+
+Result: PASS
+
+### Dependency Consistency
+
+Command:
+
+```bash
+docker exec zomato-api python -m pip check
+```
+
+Actual output:
+
+```text
+No broken requirements found.
+```
+
+Result: PASS
+
+### ETA Prediction Verification
+
+Actual output:
+
+```json
+{
+    "eta_minutes": 49.76435922987181,
+    "model_version": "1.0.0"
+}
+```
+
+Result: PASS
+
+### Cancellation Risk Verification
+
+Actual output:
+
+```json
+{
+    "cancel_probability": 0.01631193524792116,
+    "flag": false,
+    "threshold": 0.11,
+    "model_version": "1.0.0"
+}
+```
+
+Result: PASS
+
+Both predictions agree with the previously verified local
+pipeline results to the displayed numerical precision.
+
+### Model Information Verification
+
+- ETA model: Lasso
+- Cancellation model: LogisticRegression
+- Cancellation threshold: 0.11
+- Raw input features: 11
+- Engineered numeric features: 14
+- Engineered categorical features: 4
+- Shared feature function: src.features.build_features
+- Data type: synthetic
+
+Result: PASS
+
+### Support Assistant Fallback
+
+Test question: How long does a refund take?
+
+Actual output:
+
+```json
+{
+    "answer": "I cannot safely process your request right now. Please contact customer support.",
+    "refused": true,
+    "sources": [],
+    "action": "block",
+    "generated": false,
+    "guardrails": {
+        "input": {
+            "action": "block",
+            "reason": "security_classifier_failure",
+            "level1_attack": false,
+            "level2_attack": true,
+            "level2_valid": false,
+            "combined_attack": true
+        },
+        "similarity": null,
+        "output": {
+            "modified": false,
+            "email_masked": 0,
+            "phone_masked": 0,
+            "card_masked": 0,
+            "links_removed": 0,
+            "allowed_links": 0
+        }
+    }
+}
+```
+
+The fresh container does not include the local Hugging Face
+model cache or the gitignored Chroma vector store.
+
+The security classifier failed closed, blocking the request
+without generating an unsupported answer.
+
+The observed refusal is security-specific rather than the
+standard RAG refusal string.
+
+Full RAG functionality was not verified inside Docker.
+The ML prediction endpoints remain operational.
+
+### Storage Observation
+
+- Available host storage before build: 20 GiB
+- Available host storage after build: 13 GiB
+
+### Conclusion
+
+Docker packaging, CPU-only PyTorch, dependency consistency,
+health checks and both production ML prediction endpoints
+were successfully verified.
+
+The support endpoint demonstrated safe fallback behaviour
+when its required resources were unavailable.
+
+Deployment scope: local Docker deployment.
+Public cloud deployment was not performed.

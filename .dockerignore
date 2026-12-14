@@ -1,0 +1,45 @@
+
+# Git repository
+.git
+.gitignore
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+
+# Jupyter notebooks
+**/*.ipynb
+**/.ipynb_checkpoints/
+notebooks/
+
+# Operating system
+**/.DS_Store
+
+# IDE settings
+.vscode/
+
+# Secrets
+.env
+.env.*
+**/*.pem
+
+# Runtime files
+logs/
+**/*.log
+**/prediction_logs.jsonl
+
+# Vector databases and model caches
+chroma_store/
+chroma_db/
+.cache/
+**/.cache/
+
+# Local build artifacts
+build/
+dist/
+**/*.egg-info/

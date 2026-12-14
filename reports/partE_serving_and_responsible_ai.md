@@ -84,3 +84,57 @@ PYTHONPATH=. python tests/api_checks.py
 Detailed execution evidence is recorded in `docs/verification_log.md`.
 
 **Task 1 status: Implementation and automated verification completed.**
+
+
+## Task 2 — Docker Packaging
+
+### Implementation
+
+The application was containerized using Python 3.12 slim
+and pinned project dependencies.
+
+The Dockerfile installs dependencies before copying the
+application source to enable dependency layer caching.
+
+The .dockerignore excludes local caches, virtual environments,
+secrets, runtime logs and the Chroma vector store.
+
+### Verification Results
+
+| Check | Result |
+|---|---|
+| Docker image build | PASS |
+| Container startup | PASS |
+| Health endpoint | PASS |
+| ETA prediction | PASS |
+| Cancellation prediction | PASS |
+| CPU-only PyTorch | PASS |
+| Dependency consistency | PASS |
+| Support safe fallback | Verified |
+
+### Deployment Details
+
+- Image: zomato-order-intelligence:v1
+- Image disk usage: 3.24 GB
+- PyTorch: 2.15.0+cpu
+- API port: 8000
+- ETA prediction: 49.76435922987181 minutes
+- Cancellation probability: 0.01631193524792116
+- Cancellation threshold: 0.11
+
+### Limitations
+
+The fresh Docker image does not include downloaded
+Hugging Face models or the Chroma vector store.
+
+The support endpoint safely blocks requests when its
+security classifier cannot operate. Full RAG functionality
+requires the model resources and a rebuilt vector store.
+
+The observed fallback message differs from the standard
+RAG refusal message.
+
+The deployment was verified locally rather than on a
+public cloud platform.
+
+Detailed evidence is recorded in docs/verification_log.md.
