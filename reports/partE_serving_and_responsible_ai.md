@@ -244,3 +244,144 @@ release decisions and process exit codes.
 
 Detailed execution evidence is recorded in
 docs/verification_log.md.
+
+
+
+## Task 4 - Structured Logging and Metrics
+
+### Objective
+
+Monitor prediction requests, application errors,
+cancellation risk flags and API processing latency
+while protecting sensitive request information.
+
+### Implementation
+
+Files:
+
+- mlops/monitoring.py
+- app/main.py
+- tests/monitoring_checks.py
+
+Runtime log:
+
+- logs/predictions.jsonl
+
+Monitoring endpoint:
+
+- GET /metrics
+
+HTTP middleware records both successful prediction
+requests and unsuccessful requests, including
+HTTP 422 input validation errors.
+
+### Structured Logging
+
+Every monitored prediction request produces one
+JSON record containing:
+
+- UTC timestamp
+- Model version
+- Endpoint
+- Prediction
+- Confidence
+- Latency in milliseconds
+- Request status
+- HTTP status code
+
+An explicit allowlist prevents raw request bodies,
+customer identifiers, email addresses and API keys
+from being copied into the prediction logs.
+
+ETA confidence is recorded as null because Lasso
+does not provide native prediction confidence.
+
+Cancellation confidence represents the probability
+assigned to the threshold-based decision class.
+
+### Monitoring Metrics
+
+The monitoring module maintains:
+
+1. Total request counter
+2. Successful prediction counter
+3. Error counter
+4. Endpoint-specific request counters
+5. Rolling cancellation flag gauge
+6. Request latency distribution
+
+The cancellation gauge uses a deque with a maximum
+length of 100 successful cancellation predictions.
+
+The latency distribution retains the latest 10000
+monitored requests.
+
+Thread locks protect shared counters and file writes
+within a single application process.
+
+### Simulation Results
+
+| Metric | Result |
+|---|---:|
+| Total requests | 200 |
+| Valid ETA requests | 78 |
+| Valid cancellation requests | 120 |
+| Expected validation errors | 2 |
+| Successful predictions | 198 |
+| Error rate | 1% |
+| JSON log records | 200 |
+| Rolling gauge observations | 100 |
+| Flagged orders in rolling window | 21 |
+| Rolling flag rate | 21% |
+
+Both validation errors were deliberately introduced.
+
+The 21% flag rate represents predicted cancellation
+risk decisions rather than actual cancellations.
+
+### Latency Results
+
+| Metric | Latency (ms) |
+|---|---:|
+| Minimum | 0.287542 |
+| Mean | 4.921735 |
+| P50 | 4.806000 |
+| P95 | 5.241023 |
+| P99 | 5.588507 |
+| Maximum | 26.178750 |
+
+P99 matters more than average latency when assessing
+tail performance because average latency can conceal
+slow requests experienced by a minority of users.
+
+### Privacy Verification
+
+All 200 JSON records passed the structured field
+validation and sensitive-value exclusion checks.
+
+Runtime logs are excluded from Git through the
+logs/ rule in .gitignore.
+
+Twenty actual JSON log samples are recorded in
+docs/verification_log.md.
+
+### Limitations
+
+- Sequential local simulation rather than concurrent
+  production load testing.
+- Latency excludes external network overhead and
+  monitoring file writes.
+- Metrics reset when the application process restarts.
+- Multi-worker metric aggregation is not implemented.
+- Log rotation is not implemented.
+- Monitoring write failures may cause missing records.
+- ETA prediction confidence is unavailable.
+- The metrics endpoint requires access protection
+  before public production deployment.
+
+### Conclusion
+
+All 200 simulated requests produced the expected
+results. Structured logging, counters, rolling
+metrics, privacy checks and latency percentile
+validation passed successfully.

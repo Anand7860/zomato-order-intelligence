@@ -675,3 +675,51 @@ Expected exit code for the current dataset: 1
 - All three validation scenarios passed.
 
 See docs/verification_log.md for execution evidence.
+
+
+## Structured Logging and Monitoring
+
+The FastAPI application includes privacy-aware
+prediction logging and runtime monitoring.
+
+### Monitoring endpoint
+
+GET /metrics
+
+With the API running locally:
+
+```bash
+curl http://127.0.0.1:8000/metrics
+```
+
+### Reproduce monitoring verification
+
+```bash
+PYTHONPATH=. python tests/monitoring_checks.py
+```
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Simulated requests | 200 |
+| Successful predictions | 198 |
+| Expected validation errors | 2 |
+| Structured JSON logs | 200 |
+| Rolling cancellation flag rate | 21% |
+| P50 latency | 4.806 ms |
+| P95 latency | 5.241 ms |
+| P99 latency | 5.589 ms |
+
+The monitoring system tracks request counters,
+errors, rolling cancellation flags and latency
+percentiles.
+
+Runtime prediction logs are written to
+logs/predictions.jsonl and excluded from Git.
+
+The simulation uses local sequential TestClient
+requests with synthetic data.
+
+See docs/verification_log.md for detailed test
+results and 20 actual JSON log samples.

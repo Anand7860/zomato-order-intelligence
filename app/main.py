@@ -2,6 +2,9 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Lock
+from time import perf_counter
+
+from mlops.monitoring import monitor
 
 import json
 import logging
@@ -359,16 +362,22 @@ def predict_eta(
             .predict(frame)[0]
         )
 
-        if not math.isfinite(prediction):
+        if not math.isfinite(prediction) or prediction <= 0:
 
             raise ValueError(
                 "Non-finite ETA prediction"
             )
 
-        return ETAResponse(
+        result = ETAResponse(
             eta_minutes=prediction,
             model_version=ETA_MODEL_VERSION
         )
+
+        request.state.monitor_prediction = {
+            "eta_minutes": prediction
+        }
+
+        return result
 
     except Exception as exc:
 
@@ -428,12 +437,19 @@ def predict_cancel_risk(
             probability >= threshold
         )
 
-        return CancelRiskResponse(
+        result = CancelRiskResponse(
             cancel_probability=probability,
             flag=flag,
             threshold=threshold,
             model_version=CANCEL_MODEL_VERSION
         )
+
+        request.state.monitor_prediction = {
+            "cancel_probability": probability,
+            "flag": flag
+        }
+
+        return result
 
     except Exception as exc:
 
@@ -505,3 +521,82 @@ def support_ask(payload: SupportRequest):
                 "reason": "support_unavailable"
             }
         )
+
+
+
+# ============================================================
+# PREDICTION MONITORING MIDDLEWARE
+# ============================================================
+
+@app.middleware("http")
+async def prediction_monitoring_middleware(
+    request: Request,
+    call_next
+):
+
+    endpoint = request.url.path
+
+    versions = {
+        "/predict/eta": ETA_MODEL_VERSION,
+        "/predict/cancel-risk": CANCEL_MODEL_VERSION
+    }
+
+    if request.method != "POST" or endpoint not in versions:
+        return await call_next(request)
+
+    started = perf_counter()
+
+    status_code = 500
+
+    try:
+
+        response = await call_next(request)
+
+        status_code = response.status_code
+
+        return response
+
+    finally:
+
+        latency_ms = (
+            perf_counter() - started
+        ) * 1000
+
+        prediction = getattr(
+            request.state,
+            "monitor_prediction",
+            None
+        )
+
+        try:
+
+            monitor.record(
+                endpoint=endpoint,
+                model_version=versions[endpoint],
+                latency_ms=latency_ms,
+                prediction=prediction,
+                status_code=status_code
+            )
+
+        except Exception as exc:
+
+            # Monitoring failures must not expose
+            # request data or interrupt API responses.
+
+            logger.error(
+                "Prediction monitoring failed: %s",
+                type(exc).__name__
+            )
+
+
+# ============================================================
+# ENDPOINT 7: MONITORING METRICS
+# ============================================================
+
+@app.get(
+    "/metrics",
+    tags=["Monitoring"]
+)
+def monitoring_metrics():
+
+    return monitor.snapshot()

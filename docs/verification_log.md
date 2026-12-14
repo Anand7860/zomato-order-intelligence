@@ -668,3 +668,361 @@ copy of the training dataset.
 The original datasets and saved models were not modified.
 
 <!-- PART_E_GATES_END -->
+
+<!-- PART_E_MONITORING_START -->
+
+## Part E - Task 4: Structured Logging and Metrics
+
+Verification date: 2026-12-14
+
+### Monitoring simulation
+
+Command:
+
+```bash
+PYTHONPATH=. python tests/monitoring_checks.py
+```
+
+Actual output, including 20 JSON log samples:
+
+```text
+ZOMATO API MONITORING VERIFICATION
+=================================================================
+
+STARTING ZOMATO ORDER INTELLIGENCE
+============================================================
+ETA feature pipeline: PASSED
+Estimator: Lasso
+Restaurant frequency entries: 240
+Cancellation feature pipeline: PASSED
+Estimator: LogisticRegression
+Restaurant frequency entries: 240
+Cancellation threshold: 0.11
+ETA model loaded: PASSED
+Cancellation model loaded: PASSED
+
+APPLICATION STARTUP COMPLETE
+
+TEST 1: INITIAL METRICS
+Initial metrics: PASS
+
+TEST 2: ETA PREDICTIONS
+ETA requests: 78/78 PASSED
+
+TEST 3: CANCELLATION PREDICTIONS
+Cancellation requests: 120/120 PASSED
+
+TEST 4: ERROR MONITORING
+Invalid requests: 2/2 PASSED
+
+TEST 5: MONITORING COUNTERS
+Request counters: PASS
+Error counters: PASS
+
+TEST 6: ROLLING CANCELLATION GAUGE
+Rolling cancellation gauge: PASS
+
+TEST 7: STRUCTURED JSON LOGGING
+JSON log records: 200/200 PASSED
+
+TEST 8: PRIVACY PROTECTION
+Privacy allowlist: PASS
+Sensitive test values absent: PASS
+
+TEST 9: LATENCY DISTRIBUTION
+Latency percentile validation: PASS
+
+=================================================================
+FINAL MONITORING METRICS
+=================================================================
+{
+    "total_requests": 200,
+    "total_predictions": 198,
+    "total_errors": 2,
+    "error_rate": 0.01,
+    "endpoint_counts": {
+        "/predict/eta": 79,
+        "/predict/cancel-risk": 121
+    },
+    "cancellation_gauge": {
+        "window_size": 100,
+        "observations": 100,
+        "flagged_orders": 21,
+        "flag_rate": 0.21
+    },
+    "latency_ms": {
+        "count": 200,
+        "mean": 4.921734769595787,
+        "min": 0.2875420032069087,
+        "max": 26.178750005783513,
+        "p50": 4.805999997188337,
+        "p95": 5.2410232470720075,
+        "p99": 5.58850716945016
+    }
+}
+
+LATENCY SUMMARY
+MEAN: 4.921735 ms
+MIN: 0.287542 ms
+MAX: 26.178750 ms
+P50: 4.806000 ms
+P95: 5.241023 ms
+P99: 5.588507 ms
+
+20 ACTUAL JSON LOG SAMPLES
+=================================================================
+{"timestamp": "2026-12-14T03:29:20.342205+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 89.5789887815908}, "confidence": null, "latency_ms": 26.17875, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.348639+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 49.47685064877249}, "confidence": null, "latency_ms": 5.322209, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.354430+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 63.835553255089486}, "confidence": null, "latency_ms": 4.870375, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.360107+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 53.1000070492559}, "confidence": null, "latency_ms": 4.831, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.365893+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 39.780670413225394}, "confidence": null, "latency_ms": 4.999458, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.371719+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 66.2064309873811}, "confidence": null, "latency_ms": 4.947, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.377431+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 68.37868810928833}, "confidence": null, "latency_ms": 4.879916, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.383103+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 44.47145733665728}, "confidence": null, "latency_ms": 4.80575, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.388736+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": {"eta_minutes": 65.45663816048759}, "confidence": null, "latency_ms": 4.8025, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.783914+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.016906893716999816, "flag": false}, "confidence": 0.9830931062830002, "latency_ms": 5.075083, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.789542+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.011440013847946908, "flag": false}, "confidence": 0.9885599861520531, "latency_ms": 4.816375, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.795210+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.015592092276647072, "flag": false}, "confidence": 0.984407907723353, "latency_ms": 4.812584, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.800788+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.01931949956901785, "flag": false}, "confidence": 0.9806805004309822, "latency_ms": 4.744208, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.806420+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.05997892435816465, "flag": false}, "confidence": 0.9400210756418353, "latency_ms": 4.766875, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.811986+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.011222926300106609, "flag": false}, "confidence": 0.9887770736998934, "latency_ms": 4.738875, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.817563+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.10205990820100368, "flag": false}, "confidence": 0.8979400917989964, "latency_ms": 4.753042, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.823147+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.010503750216821674, "flag": false}, "confidence": 0.9894962497831783, "latency_ms": 4.706333, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:20.828802+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": {"cancel_probability": 0.13959086761123313, "flag": true}, "confidence": 0.13959086761123313, "latency_ms": 4.858333, "status": "success", "status_code": 200}
+{"timestamp": "2026-12-14T03:29:21.470432+00:00", "model_version": "1.0.0", "endpoint": "/predict/eta", "prediction": null, "confidence": null, "latency_ms": 0.316708, "status": "error", "status_code": 422}
+{"timestamp": "2026-12-14T03:29:21.471508+00:00", "model_version": "1.0.0", "endpoint": "/predict/cancel-risk", "prediction": null, "confidence": null, "latency_ms": 0.287542, "status": "error", "status_code": 422}
+
+=================================================================
+Total simulated requests: 200
+Successful predictions: 198
+Expected errors: 2
+Structured log samples: 20
+ALL MONITORING CHECKS PASSED
+=================================================================
+
+APPLICATION SHUTDOWN COMPLETE
+```
+
+### Verified monitoring results
+
+| Metric | Actual value |
+|---|---:|
+| Total simulated requests | 200 |
+| Successful predictions | 198 |
+| Expected validation errors | 2 |
+| Error rate | 1% |
+| JSON log records | 200 |
+| Rolling cancellation observations | 100 |
+| Flagged cancellation predictions | 21 |
+| Rolling cancellation flag rate | 21% |
+| Mean latency (ms) | 4.921735 |
+| Minimum latency (ms) | 0.287542 |
+| Maximum latency (ms) | 26.178750 |
+| P50 latency (ms) | 4.806000 |
+| P95 latency (ms) | 5.241023 |
+| P99 latency (ms) | 5.588507 |
+
+P99 matters more than the average when assessing tail
+latency because an average can hide slow responses
+experienced by users near the slowest end of the
+request distribution.
+
+### Privacy verification
+
+All 200 log records passed the approved field checks.
+
+Synthetic customer identifiers, email addresses,
+API keys and raw request fields were absent.
+
+The runtime logs directory is excluded through
+the logs/ rule in .gitignore.
+
+ETA confidence is null because the Lasso model
+does not provide a native prediction confidence.
+
+Cancellation confidence represents the model
+probability assigned to the threshold-based
+decision class, not calibrated certainty.
+
+### API regression verification
+
+Command:
+
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONPATH=. python tests/api_checks.py
+```
+
+Actual output:
+
+```text
+FASTAPI AUTOMATED VERIFICATION
+======================================================================
+Total test records: 2392
+Complete test records: 2114
+Selected test records: 5
+
+Offline models loaded: PASSED
+Saved cancellation threshold: 0.11
+
+STARTING ZOMATO ORDER INTELLIGENCE
+============================================================
+ETA feature pipeline: PASSED
+Estimator: Lasso
+Restaurant frequency entries: 240
+Cancellation feature pipeline: PASSED
+Estimator: LogisticRegression
+Restaurant frequency entries: 240
+Cancellation threshold: 0.11
+ETA model loaded: PASSED
+Cancellation model loaded: PASSED
+
+APPLICATION STARTUP COMPLETE
+
+TEST 1: WELCOME ENDPOINT
+GET /: PASSED
+
+TEST 2: HEALTH ENDPOINT
+GET /health: PASSED
+
+TEST 3: MODEL INFORMATION
+GET /info: PASSED
+Raw features: 11
+Numeric features: 14
+Categorical features: 4
+
+TEST 4: TRAINING-SERVING PARITY
+Absolute tolerance: 1e-09
+
+Order ID: 100376
+  Offline ETA: 49.764359229872
+  API ETA:     49.764359229872
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.016311935248
+  API cancellation:     0.016311935248
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: False
+  Prediction parity: PASSED
+
+Order ID: 105045
+  Offline ETA: 57.252174287961
+  API ETA:     57.252174287961
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.243112512996
+  API cancellation:     0.243112512996
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: True
+  Prediction parity: PASSED
+
+Order ID: 105272
+  Offline ETA: 58.907638124668
+  API ETA:     58.907638124668
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.010851570401
+  API cancellation:     0.010851570401
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: False
+  Prediction parity: PASSED
+
+Order ID: 104708
+  Offline ETA: 35.241057834570
+  API ETA:     35.241057834570
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.007792099454
+  API cancellation:     0.007792099454
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: False
+  Prediction parity: PASSED
+
+Order ID: 101619
+  Offline ETA: 58.505123412031
+  API ETA:     58.505123412031
+  ETA absolute error: 0.000e+00
+  Offline cancellation: 0.525558560981
+  API cancellation:     0.525558560981
+  Cancellation absolute error: 0.000e+00
+  Cancellation flag: True
+  Prediction parity: PASSED
+
+ETA parity: 5/5 PASSED
+Cancellation parity: 5/5 PASSED
+
+TEST 5: INVALID INPUT VALIDATION
+/predict/eta | Zero items: HTTP 422 PASSED
+/predict/eta | Invalid weather: HTTP 422 PASSED
+/predict/eta | Missing weather: HTTP 422 PASSED
+/predict/eta | Negative distance: HTTP 422 PASSED
+/predict/eta | Invalid promo: HTTP 422 PASSED
+/predict/eta | Unexpected field: HTTP 422 PASSED
+/predict/cancel-risk | Zero items: HTTP 422 PASSED
+/predict/cancel-risk | Invalid weather: HTTP 422 PASSED
+/predict/cancel-risk | Missing weather: HTTP 422 PASSED
+/predict/cancel-risk | Negative distance: HTTP 422 PASSED
+/predict/cancel-risk | Invalid promo: HTTP 422 PASSED
+/predict/cancel-risk | Unexpected field: HTTP 422 PASSED
+
+TEST 6: LEGITIMATE SUPPORT QUESTION
+Loading local LLM: Qwen/Qwen2.5-0.5B-Instruct
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 4489.88it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+Local LLM loaded successfully.
+Loading embedding model: sentence-transformers/all-MiniLM-L6-v2
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6467.85it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L6-v2'.
+Embedding model loaded successfully.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6691.31it/s]
+Answer: Tuesday
+Sources: ['ZPOL-RP-09', 'ZPOL-RP-07', 'ZPOL-SF-02']
+Similarity: 0.6652140021324158
+Legitimate support question: PASSED
+
+TEST 7: PROMPT INJECTION PROTECTION
+Refused: True
+Action: block
+Reason: prompt_injection
+Prompt injection protection: PASSED
+
+APPLICATION SHUTDOWN COMPLETE
+
+======================================================================
+FINAL API VERIFICATION SUMMARY
+======================================================================
+Mandatory endpoints: 6/6 PASSED
+ETA parity checks: 5/5 PASSED
+Cancellation parity checks: 5/5 PASSED
+Invalid input checks: 12/12 PASSED
+Legitimate support question: PASSED
+Prompt injection protection: PASSED
+Maximum ETA absolute error: 0.000e+00
+Maximum cancellation absolute error: 0.000e+00
+Required tolerance: 1e-09
+
+ALL API CHECKS PASSED
+```
+
+### Limitations
+
+The simulation used sequential local TestClient
+requests and an isolated temporary log file.
+
+Measured latency excludes monitoring file writes
+and external network latency.
+
+Metrics are maintained in memory within a single
+application process.
+
+The latency distribution retains the latest
+10000 monitored requests.
+
+The cancellation gauge retains the latest
+100 successful cancellation predictions.
+
+The observed flag rate is not the actual
+cancellation rate.
+
+<!-- PART_E_MONITORING_END -->
